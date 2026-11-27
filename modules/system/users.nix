@@ -36,7 +36,7 @@ in {
   programs.gamemode.enable = isDesktop;
   programs.steam = lib.mkIf isDesktop {
     enable = true;
-    extraCompatPackages = [pkgs.proton-cachyos];
+    extraCompatPackages = [pkgs.proton-cachyos-bin];
     gamescopeSession.enable = true;
     gamescopeSession.args = ["-W" "2560" "-H" "1440" "-r" "237" "--adaptive-sync"];
     remotePlay.openFirewall = true;
