@@ -3,7 +3,7 @@
 	"extends": ["config:recommended", ":disableDependencyDashboard"],
 
 	"nix": {
-		"enabled": true
+		"enabled": false
 	},
 
 	"customManagers": [
@@ -19,7 +19,6 @@
 	],
 
 	"lockFileMaintenance": {
-		"enabled": true,
-		"schedule": ["at any time"]
+		"enabled": false
 	}
 }
