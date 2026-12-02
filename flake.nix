@@ -199,6 +199,54 @@
         ./modules/desktops/niri.nix
       ];
     };
+    nixosConfigurations.main-desktop-eac = nixpkgs.lib.nixosSystem {
+      specialArgs = {inherit inputs;};
+      modules = [
+        ./hosts/main-desktop-eac/default.nix
+        ./modules/system/isDesktop.nix
+        ./modules/system/core.nix
+        ./modules/system/fortnite-eac.nix
+        ./modules/system/desktop.nix
+        home-manager.nixosModules.home-manager
+        {
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            extraSpecialArgs = {inherit inputs;};
+            backupFileExtension = "backup";
+            users.vmohammad = {
+              imports = [
+                inputs.vicinae.homeManagerModules.default
+                ./modules/home/shell
+                ./modules/home/theme
+                ./modules/home/services/mako.nix
+                ./modules/home/services/vicinae.nix
+                ./modules/home/services/hyprpaper.nix
+                ./modules/home/services/hypridle.nix
+                ./modules/home/services/hyprlock.nix
+                ./modules/home/terminal/kitty.nix
+                ./modules/home/programs/bars/waybar.nix
+              ];
+              home = {
+                username = "vmohammad";
+                homeDirectory = "/home/vmohammad";
+                stateVersion = "25.11";
+              };
+            };
+          };
+        }
+        inputs.vicinae.nixosModules.default
+        ./modules/stylix.nix
+        {
+          nixpkgs.config.allowUnfree = true;
+          nixpkgs.overlays = [
+            (import ./packages)
+            inputs.waybar.overlays.default
+          ];
+        }
+        ./modules/desktops/hyprland.nix
+      ];
+    };
     nixosConfigurations.server = nixpkgs.lib.nixosSystem {
       specialArgs = {inherit inputs;};
       modules = [
