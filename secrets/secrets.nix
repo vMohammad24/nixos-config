@@ -22,6 +22,7 @@ in {
   "prowlarr-seedpool-apikey.age".publicKeys = [vmohammad server];
   "grafana-secret-key.age".publicKeys = [vmohammad server];
   "nix_conf.age".publicKeys = [vmohammad main-desktop];
+  "listenbrainz-token.age".publicKeys = [vmohammad main-desktop];
   "restic-local-password.age".publicKeys = [vmohammad server];
   "restic-s3-env.age".publicKeys = [vmohammad server];
   "alertmanager-discord-env.age".publicKeys = [vmohammad server];

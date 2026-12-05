@@ -15,6 +15,12 @@
         owner = "vmohammad";
         group = "users";
       };
+      listenbrainz-token = {
+        file = ../../secrets/listenbrainz-token.age;
+        mode = "0400";
+        owner = "vmohammad";
+        group = "users";
+      };
     };
   };
 }
