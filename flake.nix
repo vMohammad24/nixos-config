@@ -216,6 +216,7 @@
             backupFileExtension = "backup";
             users.vmohammad = {
               imports = [
+                inputs.framr.homeManagerModules.default
                 inputs.vicinae.homeManagerModules.default
                 ./modules/home/shell
                 ./modules/home/theme
@@ -224,8 +225,10 @@
                 ./modules/home/services/hyprpaper.nix
                 ./modules/home/services/hypridle.nix
                 ./modules/home/services/hyprlock.nix
+                ./modules/home/services/voice-chain.nix
                 ./modules/home/terminal/kitty.nix
                 ./modules/home/programs/bars/waybar.nix
+                ./modules/home/programs/framr.nix
               ];
               home = {
                 username = "vmohammad";
@@ -235,6 +238,7 @@
             };
           };
         }
+        inputs.agenix.nixosModules.default
         inputs.vicinae.nixosModules.default
         ./modules/stylix.nix
         {
