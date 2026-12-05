@@ -6,6 +6,8 @@
 }: {
   imports = [
     ../main-desktop/hardware-configuration.nix
+    ../main-desktop/secrets.nix
+    ../../modules/system/pipewire.nix
   ];
 
   networking.hostName = "main-desktop-eac";
@@ -37,7 +39,6 @@
   myConfig.desktops.hyprland.enable = true;
 
   nixpkgs.config.rocmSupport = lib.mkForce false;
-  nix.extraOptions = lib.mkForce "";
 
   hardware.graphics = {
     enable = true;
@@ -53,14 +54,6 @@
   services.xserver.videoDrivers = ["amdgpu"];
   powerManagement.cpuFreqGovernor = "performance";
   boot.kernel.sysctl."vm.max_map_count" = 2097152;
-
-  services.pipewire = {
-    enable = true;
-    pulse.enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-  };
-  security.rtkit.enable = true;
 
   services.gnome.gnome-keyring.enable = true;
   services.udisks2.enable = true;
@@ -129,6 +122,7 @@
     wl-clipboard
     grim
     slurp
+    tesseract
     playerctl
     pamixer
     git
