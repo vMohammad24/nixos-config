@@ -115,6 +115,10 @@
       url = "git+https://tangled.org/@tangled.org/core";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    piper = {
+      url = "github:teal-fm/piper/pull/112/merge";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {

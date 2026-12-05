@@ -29,4 +29,5 @@ in {
   "tranquil-comms-env.age".publicKeys = [vmohammad server];
   "knot-env.age".publicKeys = [vmohammad server];
   "pds-account-password.age".publicKeys = [vmohammad server];
+  "piper-env.age".publicKeys = [vmohammad server];
 }

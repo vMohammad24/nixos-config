@@ -63,6 +63,10 @@
           mode = "0400";
           owner = "vmohammad";
         };
+        piper-env = {
+          file = ../../secrets/piper-env.age;
+          mode = "0400";
+        };
       }
       (lib.mkIf config.myConfig.forgejo-runner.enable {
         heliopolis-runner-token = {

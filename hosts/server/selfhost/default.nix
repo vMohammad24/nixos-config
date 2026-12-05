@@ -20,6 +20,7 @@ in {
     ./twitch-miner.nix
     ./pds.nix
     ./knot.nix
+    ./piper.nix
     ./forgejo
   ];
 
@@ -72,6 +73,7 @@ in {
           "dev.vmohammad.dev" = "http://192.168.1.30:3000";
           "vw.vmohammad.dev" = "http://127.0.0.1:8222";
           "tidal.vmohammad.dev" = "http://127.0.0.1:3000";
+          "piper.vmohammad.dev" = "http://127.0.0.1:8080";
         };
         default = "http_status:503";
       };

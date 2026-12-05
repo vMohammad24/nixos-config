@@ -1441,6 +1441,27 @@
         "type": "github"
       }
     },
+    "piper": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796501374,
+        "narHash": "sha256-ErQSpHZ4vCkInAdi/RpujVch0u+MuLvLH1oozjnUlWM=",
+        "owner": "teal-fm",
+        "repo": "piper",
+        "rev": "5394a5e828c72a5c29dbfdf55fea805be8c0f586",
+        "type": "github"
+      },
+      "original": {
+        "owner": "teal-fm",
+        "ref": "pull/112/merge",
+        "repo": "piper",
+        "type": "github"
+      }
+    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -1528,6 +1549,7 @@
         "nix-index-database": "nix-index-database",
         "nixarr": "nixarr",
         "nixpkgs": "nixpkgs_5",
+        "piper": "piper",
         "rffmpeg": "rffmpeg",
         "speedtest-exporter": "speedtest-exporter",
         "stylix": "stylix",
