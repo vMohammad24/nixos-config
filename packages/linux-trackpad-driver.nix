@@ -4,7 +4,6 @@
   fetchFromGitHub,
   git,
 }:
-
 rustPlatform.buildRustPackage {
   pname = "linux-trackpad-driver";
   version = "0.1.4";

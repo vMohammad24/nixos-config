@@ -1,4 +1,4 @@
-{pkgs, lib, ...}: let
+{pkgs, ...}: let
   pkg = pkgs.linux-trackpad-driver;
 in {
   services.udev.packages = [pkg];
