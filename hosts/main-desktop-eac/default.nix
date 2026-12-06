@@ -111,7 +111,7 @@
   };
 
   environment.systemPackages = with pkgs; [
-    epic-games-launcher
+    heroic
     vesktop
     feishin
     thunar
