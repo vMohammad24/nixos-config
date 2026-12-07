@@ -116,7 +116,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     piper = {
-      url = "github:teal-fm/piper/pull/112/merge";
+      url = "github:teal-fm/piper";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
