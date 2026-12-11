@@ -74,6 +74,7 @@ in {
       fzf
       fd
       killall
+      dix
       inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     ])
     ++ lib.optionals isDesktop (with pkgs; [
