@@ -17,7 +17,6 @@
       ../../modules/home/programs/dev.nix
       ../../modules/home/programs/jellyfin.nix
       ../../modules/home/services/mako.nix
-      ../../modules/home/services/rescrobbled.nix
       ../../modules/home/services/vicinae.nix
       ../../modules/home/services/hyprpaper.nix
       ../../modules/home/services/hypridle.nix
