@@ -6,6 +6,14 @@
 }: let
   inherit (import ./constants.nix) serverIp virtualIp internalDomain myServices proxiedDomains;
 
+  customBlocklist = [
+    "pushkin-v2.tidal.com"
+  ];
+
+  customBlocklistFile = pkgs.writeText "unbound-custom-blocklist.txt" (
+    lib.concatMapStrings (domain: "${domain}\n") customBlocklist
+  );
+
   blocklist = pkgs.runCommand "unbound-blocklist.conf" {nativeBuildInputs = [pkgs.gawk];} ''
     awk '
       /^\|\|[[:alnum:]_.-]+\^$/ {
@@ -21,19 +29,30 @@
       | sort -u >blocked
 
     awk '
+      NF && $1 !~ /^#/ && $1 ~ /^[[:alnum:]_.-]+$/ {
+        domain = $1
+        sub(/\.$/, "", domain)
+        print tolower(domain)
+      }
+    ' ${customBlocklistFile} | sort -u >custom_blocked
+
+    awk '
       /^@@\|\|[[:alnum:]_.-]+\^/ {
         domain = substr($0, 5)
         sub(/\^.*/, "", domain)
         print tolower(domain)
       }
-    ' ${inputs.hagezi-whitelist-referral} | sort -u >allowed
+    ' ${inputs.hagezi-whitelist-referral} | sort -u >allowed_raw
 
     if [ "$(wc -l <blocked)" -lt 100000 ]; then
       echo "Refusing to build an unexpectedly small Unbound blocklist" >&2
       exit 1
     fi
 
-    comm -23 blocked allowed \
+    comm -23 allowed_raw custom_blocked >allowed
+    sort -u blocked custom_blocked >all_blocked
+
+    comm -23 all_blocked allowed \
       | awk '{ printf "local-zone: \"%s.\" always_nxdomain\n", $0 }' >$out
     awk '{ printf "local-zone: \"%s.\" transparent\n", $0 }' allowed >>$out
   '';
