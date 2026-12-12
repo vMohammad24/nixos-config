@@ -140,7 +140,12 @@ in {
     };
   };
 
-  programs.obs-studio.enable = isDesktop;
+  programs.obs-studio = lib.mkIf isDesktop {
+    enable = true;
+    plugins = with pkgs.obs-studio-plugins; [
+      obs-pipewire-audio-capture
+    ];
+  };
 
   home.packages = with pkgs;
     [
