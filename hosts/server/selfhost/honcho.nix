@@ -95,7 +95,7 @@ in {
       backend = "podman";
       containers.honcho-api = {
         # renovate: docker
-        image = "ghcr.io/plastic-labs/honcho@sha256:9c5479d33d4d2cbcb54514e7dd24e8580ba5d73906862fb6fe6ea436558a0a14";
+        image = "ghcr.io/plastic-labs/honcho@sha256:2d503cfa674dfa9d4875c41557a013e9aec9c2f6625acb25ae7785fcaa32ef0d";
         autoStart = true;
         entrypoint = "/bin/sh";
         cmd = ["/app/docker/entrypoint.sh"];
@@ -113,7 +113,7 @@ in {
       };
       containers.honcho-deriver = {
         # renovate: docker
-        image = "ghcr.io/plastic-labs/honcho@sha256:9c5479d33d4d2cbcb54514e7dd24e8580ba5d73906862fb6fe6ea436558a0a14";
+        image = "ghcr.io/plastic-labs/honcho@sha256:2d503cfa674dfa9d4875c41557a013e9aec9c2f6625acb25ae7785fcaa32ef0d";
         autoStart = true;
         entrypoint = "/app/.venv/bin/python";
         cmd = ["-m" "src.deriver"];
