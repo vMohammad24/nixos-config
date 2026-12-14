@@ -56,6 +56,11 @@ in {
         misc = {
           focus_on_activate = true;
         };
+
+        render = {
+          direct_scanout = 2;
+          cm_auto_hdr = 2;
+        };
       };
 
       device = [
