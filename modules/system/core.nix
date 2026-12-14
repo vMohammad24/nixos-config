@@ -118,5 +118,14 @@ in {
     memoryPercent = 50;
   };
 
+  security.pam.loginLimits = [
+    {
+      domain = "@users";
+      type = "-";
+      item = "memlock";
+      value = "unlimited";
+    }
+  ];
+
   system.stateVersion = "25.11";
 }
