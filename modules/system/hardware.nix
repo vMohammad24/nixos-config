@@ -29,6 +29,8 @@
     environment.systemPackages = with pkgs; [openrazer-daemon];
 
     services.xserver.videoDrivers = lib.mkDefault ["amdgpu"];
+    hardware.amdgpu.overdrive.enable = true;
+    services.lact.enable = true;
 
     boot.initrd.kernelModules = [
       "amdgpu"
