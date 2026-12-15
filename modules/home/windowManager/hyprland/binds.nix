@@ -101,5 +101,101 @@ in {
         (h.bindFlags "\"XF86AudioPrev\"" "hl.dsp.exec_cmd(\"playerctl previous\")" locked)
         (h.bindFlags "\"XF86AudioNext\"" "hl.dsp.exec_cmd(\"playerctl next\")" locked)
       ];
+
+    gesture = [
+      (h.gesture {
+        fingers = 3;
+        direction = "horizontal";
+        action = "workspace";
+        disable_inhibit = true;
+      })
+      (h.gesture {
+        fingers = 3;
+        direction = "up";
+        action = "fullscreen";
+        mode = "maximize";
+      })
+      (h.gesture {
+        fingers = 3;
+        direction = "down";
+        action = "float";
+      })
+      (h.gesture {
+        fingers = 3;
+        direction = "vertical";
+        mods = "ALT";
+        action = lib.generators.mkLuaInline ''
+          (function()
+            local acc = 0
+            return {
+              start = function()
+                acc = 0
+              end,
+              update = function(g)
+                acc = acc + g.delta.y
+                if acc <= -15 then
+                  acc = 0
+                  hl.dispatch(hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+"))
+                elseif acc >= 15 then
+                  acc = 0
+                  hl.dispatch(hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"))
+                end
+              end,
+            }
+          end)()
+        '';
+      })
+      (h.gesture {
+        fingers = 4;
+        direction = "up";
+        action = lib.generators.mkLuaInline ''
+          function()
+            hl.dispatch(hl.dsp.exec_cmd("vicinae toggle"))
+          end
+        '';
+      })
+      (h.gesture {
+        fingers = 4;
+        direction = "left";
+        action = lib.generators.mkLuaInline ''
+          function()
+            hl.dispatch(hl.dsp.window.cycle_next())
+          end
+        '';
+      })
+      (h.gesture {
+        fingers = 4;
+        direction = "right";
+        action = lib.generators.mkLuaInline ''
+          function()
+            hl.dispatch(hl.dsp.window.cycle_next({ prev = true }))
+          end
+        '';
+      })
+      (h.gesture {
+        fingers = 4;
+        direction = "down";
+        mods = "SUPER";
+        action = "close";
+      })
+      (h.gesture {
+        fingers = 3;
+        direction = "swipe";
+        mods = "SUPER";
+        action = "move";
+      })
+      (h.gesture {
+        fingers = 3;
+        direction = "swipe";
+        mods = "SUPER ALT";
+        action = "resize";
+      })
+      (h.gesture {
+        fingers = 2;
+        direction = "pinch";
+        mods = "SUPER";
+        action = "cursor_zoom";
+      })
+    ];
   };
 }

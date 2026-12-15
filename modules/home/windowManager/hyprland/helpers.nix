@@ -78,6 +78,9 @@ in rec {
     }
     // extra;
 
+  # gestures
+  gesture = args: {_args = [args];};
+
   # monitors
   monitor = args: {_args = [args];};
 

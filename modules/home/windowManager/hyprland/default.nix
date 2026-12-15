@@ -51,6 +51,16 @@ in {
         input = {
           sensitivity = -0.5;
           accel_profile = "flat";
+
+          touchpad = {
+            natural_scroll = true;
+            clickfinger_behavior = true;
+          };
+        };
+
+        gestures = {
+          workspace_swipe_invert = false;
+          workspace_swipe_forever = true;
         };
 
         misc = {
