@@ -6,16 +6,16 @@
 }:
 rustPlatform.buildRustPackage {
   pname = "linux-trackpad-driver";
-  version = "0.1.4";
+  version = "0.1.5";
 
   src = fetchFromGitHub {
     owner = "aaronroquefonseca";
     repo = "linux-trackpad-driver";
-    rev = "v0.1.4";
-    hash = "sha256-+HkA2a2inXEP3yqFzgzFi8pV4304hGgo++hnF06KMGw=";
+    rev = "bf611db99755a7db768ec657e7d714bbf241b869";
+    hash = "sha256-sPOSDLICiyzwQere+vN9PWaMB9PtBILMVNU4D6dh0vc=";
   };
 
-  cargoHash = "sha256-J1ed5gZ39KqKnDrG0ecljSXqXEazThzNKyGqMAIAzuk=";
+  cargoHash = "sha256-DeaJsqJ2Gx/YaRh3m5lbnbZkQGEsMbqwBj8UAZdyEqM=";
 
   nativeCheckInputs = [git];
 
