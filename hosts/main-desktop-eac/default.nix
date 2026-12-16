@@ -112,7 +112,6 @@
 
   environment.systemPackages = with pkgs; [
     heroic
-    vesktop
     feishin
     thunar
     hyprpicker

@@ -173,7 +173,6 @@ in {
         jdk17 = jdk25;
         jdk21 = jdk25;
       })
-      vesktop
       labymod-launcher
       gale
       blender
