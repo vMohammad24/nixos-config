@@ -10,6 +10,7 @@
       sunbird = {
         enable = true;
         config.plugins = {
+          message-logger.enable = true;
           clear-urls.enable = true;
           fakenitro.enable = true;
           platform-indicators.enable = true;
