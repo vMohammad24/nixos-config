@@ -1,4 +1,5 @@
 final: prev: {
+  google-colab-cli = final.callPackage ./google-colab-cli {};
   mcp-for-blender = final.callPackage ./mcp-for-blender {};
   linux-trackpad-driver = final.callPackage ./linux-trackpad-driver.nix {};
   linux-cachyos-eac = final.callPackage ./linux-cachyos-eac.nix {};

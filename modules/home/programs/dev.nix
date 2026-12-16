@@ -235,6 +235,7 @@ in {
     qt6.qtwayland
     kdePackages.qtdeclarative
     android-tools
+    google-colab-cli
   ];
 
   home.sessionVariables = {
