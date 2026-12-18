@@ -126,6 +126,11 @@ in {
     memoryPercent = 50;
   };
 
+  systemd.services.nix-daemon.serviceConfig = {
+    MemoryHigh = "75%";
+    OOMScoreAdjust = 500;
+  };
+
   security.pam.loginLimits = [
     {
       domain = "@users";
