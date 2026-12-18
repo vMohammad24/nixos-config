@@ -113,6 +113,8 @@ in {
     virtualisation.cores = 6;
   };
 
+  boot.kernelParams = ["zswap.enabled=0"];
+
   zramSwap = {
     enable = true;
     memoryPercent = 50;
