@@ -79,6 +79,12 @@ in {
     settings = {
       experimental-features = ["nix-command" "flakes"];
       auto-optimise-store = true;
+      max-jobs = lib.mkDefault 2;
+      cores = lib.mkDefault (
+        if isDesktop
+        then 8
+        else 4
+      );
       trusted-users = lib.optionals isDesktop ["vmohammad"];
       extra-substituters =
         ["https://cache.lantian.pub/lantian"]
