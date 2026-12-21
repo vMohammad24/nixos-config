@@ -2,6 +2,8 @@ final: prev: {
   google-colab-cli = final.callPackage ./google-colab-cli {};
   mcp-for-blender = final.callPackage ./mcp-for-blender {};
   linux-trackpad-driver = final.callPackage ./linux-trackpad-driver.nix {};
+  libfreenect2 = final.callPackage ./libfreenect2.nix {};
+  kinect2v4l2 = final.callPackage ./kinect2v4l2.nix {};
   linux-cachyos-eac = final.callPackage ./linux-cachyos-eac.nix {};
   cachyos-eac-signing-key = final.callPackage ./cachyos-eac-signing-key.nix {};
   systemd-boot-cachyos-signed = final.callPackage ./systemd-boot-cachyos-signed.nix {};

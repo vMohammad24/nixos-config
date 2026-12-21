@@ -5,6 +5,7 @@
     ./secrets.nix
     ../../modules/system/desktop.nix
     ../../modules/system/linux-trackpad-driver.nix
+    ../../modules/system/kinect.nix
   ];
 
   networking.hostName = "main-desktop";
