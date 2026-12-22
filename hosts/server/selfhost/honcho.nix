@@ -6,7 +6,7 @@
   cfg = config.myConfig.honcho;
 
   openrouterBase = "https://openrouter.ai/api/v1";
-  model = "deepseek/deepseek-v4.1-flash-1017@preset/dsh-deepseek";
+  model = "deepseek/deepseek-v4.1-flash-1214";
 
   commonEnv = {
     LOG_LEVEL = "INFO";
@@ -15,8 +15,9 @@
     DB_CONNECTION_URI = "postgresql+psycopg://honcho@127.0.0.1:5432/honcho";
     LLM_OPENAI_BASE_URL = openrouterBase;
     EMBEDDING_MODEL_CONFIG__TRANSPORT = "openai";
-    EMBEDDING_MODEL_CONFIG__MODEL = "openai/text-embedding-3-small";
+    EMBEDDING_MODEL_CONFIG__MODEL = "qwen/qwen3-embedding-8b";
     EMBEDDING_MODEL_CONFIG__OVERRIDES__BASE_URL = openrouterBase;
+    EMBEDDING_VECTOR_DIMENSIONS = "1536";
     EMBEDDING_MODEL_CONFIG__MAX_BATCH_SIZE = "100";
     DERIVER_MODEL_CONFIG__TRANSPORT = "openai";
     DERIVER_MODEL_CONFIG__MODEL = model;
@@ -24,6 +25,7 @@
     SUMMARY_MODEL_CONFIG__TRANSPORT = "openai";
     SUMMARY_MODEL_CONFIG__MODEL = model;
     SUMMARY_MODEL_CONFIG__OVERRIDES__BASE_URL = openrouterBase;
+    SUMMARY_MODEL_CONFIG__THINKING_EFFORT = "none";
     DIALECTIC_LEVELS__minimal__MODEL_CONFIG__TRANSPORT = "openai";
     DIALECTIC_LEVELS__minimal__MODEL_CONFIG__MODEL = model;
     DIALECTIC_LEVELS__minimal__MODEL_CONFIG__OVERRIDES__BASE_URL = openrouterBase;
