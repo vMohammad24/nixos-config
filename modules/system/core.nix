@@ -112,7 +112,12 @@ in {
 
   security.polkit.enable = true;
 
-  documentation.man.cache.enable = false;
+  documentation = {
+    man.cache.enable = false;
+    doc.enable = false;
+    info.enable = false;
+    nixos.enable = false;
+  };
 
   virtualisation.vmVariant = {
     virtualisation.memorySize = 8192;

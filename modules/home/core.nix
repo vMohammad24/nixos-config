@@ -26,6 +26,7 @@ in {
   home.stateVersion = "25.11";
 
   programs.home-manager.enable = true;
+  manual.manpages.enable = false;
   programs.man.generateCaches = false;
 
   xdg.mimeApps = lib.mkIf isDesktop {
