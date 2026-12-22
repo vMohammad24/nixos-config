@@ -19,6 +19,7 @@
         enableVulkan = true;
         enableImageGen = true;
         lemonade.user = "vmohammad";
+        lemonade.desktopApp.enable = false;
       };
       users.users.vmohammad.extraGroups = ["video" "render"];
     })
