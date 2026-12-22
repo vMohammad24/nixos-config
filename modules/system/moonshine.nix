@@ -60,6 +60,15 @@ in {
             stderr = "journal";
             launch_timeout_secs = 10;
           }
+
+          {
+            title = "GTA VI";
+            command = ["/home/vmohammad/Games/Ship/emulators/PengVIn/run.sh"];
+            boxart = "${./moonshine/gta6-cover.jpg}";
+            stdout = "journal";
+            stderr = "journal";
+            launch_timeout_secs = 10;
+          }
         ];
         application_scanner = [
           {
