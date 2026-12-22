@@ -32,6 +32,21 @@
     hardware.amdgpu.overdrive.enable = true;
     services.lact.enable = true;
 
+    boot.kernelModules = ["i2c-dev"];
+
+    systemd.services.openrgb-rgb-off = {
+      description = "Turn off GPU and RAM RGB";
+      wantedBy = ["multi-user.target"];
+      after = ["systemd-modules-load.service"];
+      script = ''
+        ${pkgs.openrgb}/bin/openrgb -d "HyperX Fury RGB" -m Static -c 000000 -d "Sapphire Radeon RX 9070 XT Nitro+" -m Off -d "Razer Huntsman V2 TKL" -m Off
+      '';
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+    };
+
     boot.initrd.kernelModules = [
       "amdgpu"
       "usbmon"
