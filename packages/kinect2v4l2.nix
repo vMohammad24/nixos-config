@@ -15,6 +15,8 @@ stdenv.mkDerivation {
     hash = "sha256-v0vJAF5HJ/pCBj800Zmk1/n7M84jOHpCAwQ9jtealPs=";
   };
 
+  patches = [./kinect-depth.patch];
+
   buildInputs = [libfreenect2];
 
   dontConfigure = true;

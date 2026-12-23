@@ -42,7 +42,7 @@
           done
           exit 1
         '';
-        ExecStart = "${pkgs.kinect2v4l2}/bin/kinect2v4l2_multi";
+        ExecStart = "${pkgs.kinect2v4l2}/bin/kinect2v4l2_multi /dev/video10 /dev/video11 /dev/video12 /dev/video13";
         User = "vmohammad";
         Restart = "on-failure";
         RestartSec = 5;

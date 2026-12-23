@@ -1,0 +1,60 @@
+--- a/camera/kinect2v4l2_multi.cpp
++++ b/camera/kinect2v4l2_multi.cpp
+@@ -57,0 +58,46 @@
++#include <sys/file.h>
++#include <sys/mman.h>
++#include <ctime>
++#include <cstdio>
++
++// Publish complete frames without waiting for a slow viewer.
++struct DepthFeed {
++    int fd = -1;
++    char name[64];
++    static constexpr size_t bytes = 512 * 424 * sizeof(float);
++    struct Header {
++        char magic[8];
++        uint64_t sequence, monotonic_ns;
++        float fx, fy, cx, cy;
++    };
++    static_assert(sizeof(Header) == 40, "depth ABI");
++    DepthFeed() {
++        snprintf(name, sizeof name, "/kinect-depth-%u", unsigned(getuid()));
++        shm_unlink(name);
++        fd = shm_open(name, O_RDWR | O_CREAT | O_EXCL, 0600);
++        if (fd < 0) perror("depth feed");
++    }
++    ~DepthFeed() {
++        if (fd >= 0) { shm_unlink(name); close(fd); }
++    }
++    void publish(uint64_t n, libfreenect2::Freenect2Device::IrCameraParams p,
++                 const void *raw, const void *rectified, const int *mapping, const void *bgrx) {
++        constexpr size_t colorBytes = 1920 * 1080 * 4;
++        static_assert(sizeof(int) == sizeof(float), "mapping ABI");
++        if (fd < 0 || flock(fd, LOCK_EX | LOCK_NB)) return;
++        timespec t{};
++        clock_gettime(CLOCK_MONOTONIC, &t);
++        Header h{"KDEPTH1", n, uint64_t(t.tv_sec)*1000000000 + t.tv_nsec,
++                 p.fx, p.fy, p.cx, p.cy};
++        if (pwrite(fd, raw, bytes, sizeof h) != ssize_t(bytes) ||
++            pwrite(fd, rectified, bytes, sizeof h + bytes) != ssize_t(bytes) ||
++            pwrite(fd, mapping, bytes, sizeof h + 2*bytes) != ssize_t(bytes) ||
++            pwrite(fd, bgrx, colorBytes, sizeof h + 3*bytes) != ssize_t(colorBytes) ||
++            pwrite(fd, &h, sizeof h, 0) != ssize_t(sizeof h)) {
++            ftruncate(fd, 0);
++            perror("publishing depth");
++        }
++        flock(fd, LOCK_UN);
++    }
++};
++
+@@ -95,0 +142,3 @@
++    std::vector<int> mapping(DW * DH);
++    DepthFeed feed;
++    const auto calibration = dev->getIrCameraParams();
+@@ -168 +217,5 @@
+-        reg->apply(rgb, depth, &undistorted, &registered);
++        reg->apply(rgb, depth, &undistorted, &registered, true, nullptr, mapping.data());
++        // Registration clears pixels hidden from the color sensor.
++        for (int i = 0; i < DW * DH; ++i)
++            if (!registered.data[4*i+3]) mapping[i] = -1;
++        feed.publish(frameNo + 1, calibration, depth->data, undistorted.data, mapping.data(), rgb->data);
