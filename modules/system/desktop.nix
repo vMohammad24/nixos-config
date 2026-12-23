@@ -1,4 +1,19 @@
-{pkgs, ...}: {
+{
+  inputs,
+  pkgs,
+  ...
+}: {
+  imports = [inputs.codex-desktop-linux.nixosModules.default];
+
+  programs.codexDesktopLinux = {
+    enable = true;
+    linuxFeatures = [
+      "wayland-global-shortcuts"
+      "frameless-titlebar"
+      "preferred-editor-file-links"
+    ];
+  };
+
   networking.firewall.allowedTCPPorts = [
     3000
     25565
