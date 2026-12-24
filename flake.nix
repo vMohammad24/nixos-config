@@ -54,7 +54,8 @@
       url = "github:Alexays/Waybar";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+    # bcachefs module does not support 7.4.
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/cdfa1b03f278543d7ba4a96d3a8b232ddff902e6";
     nix-amd-ai.url = "github:noamsto/nix-amd-ai";
     hagezi-pro = {
       url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt";
