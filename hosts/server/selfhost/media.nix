@@ -5,6 +5,7 @@
   pkgs,
   ...
 }: let
+  inherit (import ./constants.nix) internalDomain serverIp;
   mediaDir = "/mnt/HDD/media";
   stateDir = "/mnt/HDD/.state/nixarr";
   cfg = config.myConfig.rr;
@@ -238,7 +239,11 @@ in {
       openFirewall = false;
     };
 
-    services.sonarr.settings.auth.required = "DisabledForLocalAddresses";
+    services.sonarr.settings = {
+      auth.required = "DisabledForLocalAddresses";
+      server.allowedHosts = "sonarr.${internalDomain},${serverIp}";
+      update.branch = "develop";
+    };
     services.radarr.settings.auth.required = "DisabledForLocalAddresses";
     services.prowlarr.settings.auth.required = "DisabledForLocalAddresses";
 
