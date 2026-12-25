@@ -11,7 +11,7 @@ for unit in sshd nginx postgresql unbound netbird-server prometheus jellyfin vau
   systemctl is-active --quiet "$unit" || { echo "$unit unavailable" >&2; exit 1; }
 done
 mountpoint -q /mnt/HDD
-pg_isready -q
+pg_isready -q -h 127.0.0.1 -U status -d status
 getent ahostsv4 home.lan.vmohammad.dev | grep -Fq 192.168.1.31
 curl -fsS --max-time 8 -o /dev/null https://home.lan.vmohammad.dev
 curl -fsS --max-time 8 http://127.0.0.1:9713/metrics | grep '^qbittorrent_app_version{' >/dev/null || {
