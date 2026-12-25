@@ -144,6 +144,19 @@
     home-manager,
     ...
   } @ inputs: {
+    apps.x86_64-linux = let
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      maintenance = import ./packages/maintenance {inherit pkgs;};
+      app = package: description: {
+        type = "app";
+        program = pkgs.lib.getExe package;
+        meta = {inherit description;};
+      };
+    in {
+      update = app maintenance.update "Validate updates in a temporary worktree";
+      deploy = app maintenance.deploy "Switch server with timed rollback";
+    };
+
     checks.x86_64-linux.monitoring-configs = let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       alertmanagerConfig = pkgs.writeText "alertmanager-unchecked.json" (

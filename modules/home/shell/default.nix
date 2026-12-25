@@ -1,10 +1,14 @@
 {
   osConfig,
+  pkgs,
   lib,
   ...
 }: let
   isDesktop = osConfig.myConfig.isDesktop;
+  maintenance = import ../../../packages/maintenance {inherit pkgs;};
 in {
+  home.packages = lib.optionals isDesktop [maintenance.rebuild maintenance.deploy];
+
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
@@ -16,11 +20,12 @@ in {
         ls = "eza --icons auto";
         ll = "eza -l -g --icons auto";
         la = "eza -a --icons auto";
+      }
+      // lib.optionalAttrs (!isDesktop) {
         nrb = "nh os switch";
       }
       // lib.optionalAttrs isDesktop {
         ssh = "kitten ssh";
-        nrbs = "nh os switch . -H server --target-host vmohammad@192.168.1.31 --build-host localhost --elevation-strategy passwordless";
       };
     loginShellInit = ''
       if set -q XDG_VTNR && test "$XDG_VTNR" -eq 1 && uwsm check may-start
