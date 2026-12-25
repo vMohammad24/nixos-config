@@ -6,6 +6,7 @@
   imports = [
     ./hardware-configuration.nix
     ./backups.nix
+    ./deploy.nix
     ./secrets.nix
     ./selfhost
     ./nvidia-block.nix
