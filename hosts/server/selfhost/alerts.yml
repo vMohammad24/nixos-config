@@ -37,6 +37,15 @@ groups:
           summary: 'systemd unit {{ $labels.name }} failed'
           description: '{{ $labels.name }} has remained failed for five minutes.'
 
+      - alert: BackupMountMissing
+        expr: absent(node_filesystem_size_bytes{mountpoint="/mnt/HDD",fstype="xfs"})
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Server backup mount is missing'
+          description: 'Check /mnt/HDD before retrying Restic or starting the media stack.'
+
       - alert: ResticBackupFailed
         expr: node_systemd_unit_state{state="failed", name=~"restic-backups-(local|s3).service"} == 1
         for: 1m

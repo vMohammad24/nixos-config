@@ -8,9 +8,14 @@
   backupRoot = "/var/backup/server";
   postgresqlBackupDir = "/var/backup/postgresql";
   vaultwardenBackup = "${backupRoot}/vaultwarden";
-  backupPaths =
-    cfg.paths
-    ++ lib.optionals config.myConfig.rr.enable ["/mnt/HDD/.state/nixarr"];
+  statePaths = lib.unique (lib.concatLists (lib.attrValues cfg.state));
+  sqliteDir = "/var/tmp/restic-sqlite";
+  backupPaths = cfg.paths ++ statePaths ++ [sqliteDir];
+  hdd = "/mnt/HDD";
+  mountCheck = {
+    RequiresMountsFor = hdd;
+    AssertPathIsMountPoint = hdd;
+  };
   metricsDir = "/var/lib/prometheus-node-exporter-text-files";
 
   recordBackupSuccess = pkgs.writeShellScript "record-restic-backup-success" ''
@@ -25,16 +30,26 @@
       "${metricsDir}/restic_backup_''${backup_name}.prom"
   '';
 
+  pgRestore = pkgs.writeShellScript "restore-postgresql" (builtins.readFile ./restore-postgresql.sh);
+  restoreDatabases = ["tss" "status"] ++ lib.optional config.myConfig.honcho.enable "honcho";
+
   restoreTest = pkgs.writeShellScript "restic-restore-test" ''
     set -eu
-    restore_root="$RUNTIME_DIRECTORY/restore"
-    ${pkgs.coreutils}/bin/mkdir -p "$restore_root"
+    umask 077
+    restore_root=$(${pkgs.coreutils}/bin/mktemp -d /var/tmp/restore.XXXXXXXX)
+    trap '${pkgs.coreutils}/bin/rm -rf "$restore_root"' EXIT
     ${pkgs.restic}/bin/restic restore latest \
       --no-cache \
-      --include /var/backup/postgresql/all.sql \
+      --include ${postgresqlBackupDir}/all.sql \
       --target "$restore_root"
-    ${pkgs.coreutils}/bin/test -s \
-      "$restore_root/var/backup/postgresql/all.sql"
+    ${pkgs.util-linux}/bin/unshare --net -- \
+      ${pkgs.util-linux}/bin/setpriv --reuid=restic-verify --regid=restic-verify --clear-groups \
+      ${pkgs.coreutils}/bin/env -i \
+      PATH=${lib.makeBinPath [config.services.postgresql.finalPackage pkgs.coreutils]} \
+      LOCALE_ARCHIVE=${config.i18n.glibcLocales}/lib/locale/locale-archive \
+      LANG=${config.i18n.defaultLocale} \
+      ${pgRestore} ${lib.escapeShellArgs restoreDatabases} \
+      < "$restore_root${postgresqlBackupDir}/all.sql"
   '';
 
   mkRestoreTest = name: extra:
@@ -61,6 +76,12 @@
     passwordFile = destination.passwordFile or null;
     environmentFile = destination.environmentFile or null;
     timerConfig = destination.timerConfig;
+    backupPrepareCommand = ''
+      #!${pkgs.runtimeShell}
+      set -eu
+      ${pkgs.python3}/bin/python3 ${./backup-sqlite.py} ${sqliteDir} ${lib.escapeShellArgs statePaths}
+    '';
+    extraBackupArgs = ["--exclude-file=/var/tmp/sqlite-excludes"];
     pruneOpts = [
       "--keep-daily 7"
       "--keep-weekly 5"
@@ -70,13 +91,20 @@
     checkOpts = ["--read-data-subset=5%"];
   };
 in {
+  imports = [./backup-state.nix];
+
   options.myConfig.backups = {
+    state = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.listOf lib.types.str);
+      default = {};
+      description = "Service directories to include with online SQLite snapshots.";
+    };
+
     enable = lib.mkEnableOption "encrypted Restic backups for server state";
 
     paths = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [
-        "/var/lib/grafana"
         vaultwardenBackup
       ];
       description = "Server state paths to include.";
@@ -84,6 +112,12 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    users.groups.restic-verify = {};
+    users.users.restic-verify = {
+      isSystemUser = true;
+      group = "restic-verify";
+    };
+
     systemd.tmpfiles.rules = [
       "d ${backupRoot} 0711 root root - -"
       "d /mnt/HDD/backups 0700 root root - -"
@@ -96,7 +130,6 @@ in {
       enable = true;
       backupAll = true;
       location = postgresqlBackupDir;
-      # restic already compresses htis
       compression = "none";
       startAt = "*-*-* 02:00:00";
     };
@@ -132,10 +165,11 @@ in {
           "backup-vaultwarden.service"
           "postgresqlBackup.service"
         ];
-        unitConfig.RequiresMountsFor = "/mnt/HDD";
+        unitConfig = mountCheck;
         serviceConfig.ExecStartPost = "${recordBackupSuccess} local";
       };
       restic-backups-s3 = {
+        unitConfig = lib.mkIf config.myConfig.rr.enable mountCheck;
         requires = [
           "backup-vaultwarden.service"
           "postgresqlBackup.service"
@@ -148,7 +182,7 @@ in {
       };
 
       restic-restore-test-local = mkRestoreTest "local" {
-        unitConfig.RequiresMountsFor = "/mnt/HDD";
+        unitConfig = mountCheck;
         serviceConfig.ReadWritePaths = [
           "/mnt/HDD/backups/restic-server/locks"
         ];
