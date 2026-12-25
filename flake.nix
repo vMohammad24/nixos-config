@@ -113,8 +113,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     tangled = {
-      # main's flake is broken ATM
-      url = "git+https://tangled.org/@tangled.org/core?rev=eda102be658e887d1c37b6ffd5cb5ac1955d3b6c";
+      url = "git+https://tangled.org/@tangled.org/core";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     piper = {
