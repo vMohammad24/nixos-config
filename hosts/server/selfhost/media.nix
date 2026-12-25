@@ -6,6 +6,12 @@
   ...
 }: let
   inherit (import ./constants.nix) internalDomain serverIp;
+  arrPackages = import ../../../packages/servarr.nix {inherit pkgs;};
+  allowedHosts = name: ["${name}.${internalDomain}" serverIp];
+  arrSettings = name: {
+    auth.required = "DisabledForLocalAddresses";
+    server.allowedHosts = lib.concatStringsSep "," (allowedHosts name);
+  };
   mediaDir = "/mnt/HDD/media";
   stateDir = "/mnt/HDD/.state/nixarr";
   cfg = config.myConfig.rr;
@@ -143,11 +149,15 @@ in {
       inherit mediaDir stateDir;
 
       jellyfin.enable = true;
-      radarr.enable = true;
+      radarr = {
+        enable = true;
+        package = arrPackages.radarr;
+      };
       sonarr.enable = true;
       seerr.enable = true;
       prowlarr = {
         enable = true;
+        package = arrPackages.prowlarr;
         settings-sync = {
           enable-nixarr-apps = true;
           indexers = [
@@ -239,13 +249,9 @@ in {
       openFirewall = false;
     };
 
-    services.sonarr.settings = {
-      auth.required = "DisabledForLocalAddresses";
-      server.allowedHosts = "sonarr.${internalDomain},${serverIp}";
-      update.branch = "develop";
-    };
-    services.radarr.settings.auth.required = "DisabledForLocalAddresses";
-    services.prowlarr.settings.auth.required = "DisabledForLocalAddresses";
+    services.sonarr.settings = arrSettings "sonarr" // {update.branch = "develop";};
+    services.radarr.settings = arrSettings "radarr";
+    services.prowlarr.settings = arrSettings "prowlarr";
 
     services.nginx.virtualHosts."127.0.0.1:9586".listen = lib.mkForce [
       {
@@ -259,6 +265,10 @@ in {
         unitConfig.RequiresMountsFor = [mediaDir stateDir];
       }))
       {
+        bazarr.environment = {
+          DYNACONF_GENERAL__ALLOWED_HOSTS = "@json ${builtins.toJSON (allowedHosts "bazarr" ++ ["localhost" "127.0.0.1" "::1"])}";
+          DYNACONF_GENERAL__TRUSTED_PROXY = "@json ${builtins.toJSON ["127.0.0.1"]}";
+        };
         bazarr.serviceConfig =
           import ./sandbox.nix
           // {
