@@ -1,0 +1,402 @@
+{
+  "uid": "main-desktop",
+  "title": "Main desktop",
+  "tags": ["desktop", "gaming"],
+  "description": "Live desktop performance. Gaps are expected while the machine is off. MangoHud panels show the latest manually selected run.",
+  "editable": false,
+  "schemaVersion": 40,
+  "version": 1,
+  "refresh": "15s",
+  "graphTooltip": 1,
+  "timezone": "browser",
+  "time": {"from": "now-3h", "to": "now"},
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "datasource",
+        "label": "Data source",
+        "query": "prometheus",
+        "hide": 0,
+        "current": {},
+        "refresh": 1,
+        "regex": ""
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Exporter",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 0, "h": 4, "w": 4},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {"mode": "fixed", "fixedColor": "green"},
+          "mappings": [{"type": "value", "options": {"0": {"text": "Offline", "color": "text"}, "1": {"text": "Online", "color": "green"}}}]
+        },
+        "overrides": []
+      },
+      "options": {"graphMode": "none", "colorMode": "value", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"refId": "A", "legendFormat": "Exporter", "expr": "up{job=\"main-desktop\"}", "instant": true, "range": false}]
+    },
+    {
+      "id": 2,
+      "title": "Uptime",
+      "type": "stat",
+      "gridPos": {"x": 4, "y": 0, "h": 4, "w": 4},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "s", "min": 0, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "options": {"graphMode": "none", "colorMode": "value", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Uptime",
+          "expr": "time() - node_boot_time_seconds{job=\"main-desktop\"}",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Generation",
+      "type": "stat",
+      "gridPos": {"x": 8, "y": 0, "h": 4, "w": 4},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "none", "min": 0, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "options": {"graphMode": "none", "colorMode": "value", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"refId": "A", "legendFormat": "Generation", "expr": "desktop_generation{job=\"main-desktop\"}", "instant": true, "range": false}]
+    },
+    {
+      "id": 4,
+      "title": "Failed units",
+      "type": "stat",
+      "gridPos": {"x": 12, "y": 0, "h": 4, "w": 4},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "none", "min": 0, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "options": {"graphMode": "none", "colorMode": "value", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Failed units",
+          "expr": "node_systemd_units{job=\"main-desktop\",state=\"failed\"}",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Kernel errors this boot",
+      "type": "stat",
+      "gridPos": {"x": 16, "y": 0, "h": 4, "w": 4},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "none", "min": 0, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "options": {"graphMode": "none", "colorMode": "value", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Kernel errors this boot",
+          "expr": "desktop_kernel_errors{job=\"main-desktop\"}",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "GPU resets this boot",
+      "type": "stat",
+      "gridPos": {"x": 20, "y": 0, "h": 4, "w": 4},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "none", "min": 0, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "options": {"graphMode": "none", "colorMode": "value", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "GPU resets this boot",
+          "expr": "desktop_gpu_resets{job=\"main-desktop\"}",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Utilization",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 4, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "color": {"mode": "palette-classic"}, "max": 100}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "CPU",
+          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{job=\"main-desktop\",mode=\"idle\"}[1m])))",
+          "instant": false,
+          "range": true
+        },
+        {"refId": "B", "legendFormat": "GPU", "expr": "node_drm_gpu_busy_percent{job=\"main-desktop\"}", "instant": false, "range": true}
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Temperatures",
+      "type": "timeseries",
+      "gridPos": {"x": 8, "y": 4, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "celsius", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{label}}",
+          "expr": "node_hwmon_temp_celsius{job=\"main-desktop\"} * on (chip, sensor) group_left(label) node_hwmon_sensor_label{job=\"main-desktop\",label=~\"Package id .*|edge|junction|mem\"}",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Power",
+      "type": "timeseries",
+      "gridPos": {"x": 16, "y": 4, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "watt", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "CPU package",
+          "expr": "sum(rate(node_rapl_package_joules_total{job=\"main-desktop\"}[1m]))",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "legendFormat": "GPU",
+          "expr": "node_hwmon_power_average_watt{job=\"main-desktop\"} * on (chip) group_left node_hwmon_chip_names{job=\"main-desktop\",chip_name=\"amdgpu\"}",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "CPU frequency",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 11, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "hertz", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Average",
+          "expr": "avg(node_cpu_frequency_avg_hertz{job=\"main-desktop\"})",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "legendFormat": "Fastest core",
+          "expr": "max(node_cpu_frequency_avg_hertz{job=\"main-desktop\"})",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Memory",
+      "type": "timeseries",
+      "gridPos": {"x": 8, "y": 11, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "bytes", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "RAM",
+          "expr": "node_memory_MemTotal_bytes{job=\"main-desktop\"} - node_memory_MemAvailable_bytes{job=\"main-desktop\"}",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "legendFormat": "VRAM",
+          "expr": "node_drm_memory_vram_used_bytes{job=\"main-desktop\"}",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "legendFormat": "zram before compression",
+          "expr": "desktop_zram_original_bytes{job=\"main-desktop\"}",
+          "instant": false,
+          "range": true
+        },
+        {"refId": "D", "legendFormat": "zram in RAM", "expr": "desktop_zram_used_bytes{job=\"main-desktop\"}", "instant": false, "range": true}
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Resource pressure",
+      "type": "timeseries",
+      "gridPos": {"x": 16, "y": 11, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "color": {"mode": "palette-classic"}, "max": 100}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "CPU waiting",
+          "expr": "100 * rate(node_pressure_cpu_waiting_seconds_total{job=\"main-desktop\"}[1m])",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "legendFormat": "Memory waiting",
+          "expr": "100 * rate(node_pressure_memory_waiting_seconds_total{job=\"main-desktop\"}[1m])",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Network",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 18, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "Bps", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Received",
+          "expr": "sum(rate(node_network_receive_bytes_total{job=\"main-desktop\",device!=\"lo\"}[1m]))",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "legendFormat": "Sent",
+          "expr": "sum(rate(node_network_transmit_bytes_total{job=\"main-desktop\",device!=\"lo\"}[1m]))",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Internal DNS lookup",
+      "type": "timeseries",
+      "gridPos": {"x": 8, "y": 18, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "s", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Grafana",
+          "expr": "desktop_dns_duration_seconds{job=\"main-desktop\"}",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Reliability",
+      "type": "timeseries",
+      "gridPos": {"x": 16, "y": 18, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Failed DNS scrapes (1 h)",
+          "expr": "count_over_time(desktop_dns_success{job=\"main-desktop\"}[1h]) - sum_over_time(desktop_dns_success{job=\"main-desktop\"}[1h])",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "legendFormat": "OOM kills this boot",
+          "expr": "node_vmstat_oom_kill{job=\"main-desktop\"}",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "legendFormat": "Exporter errors",
+          "expr": "count(node_scrape_collector_success{job=\"main-desktop\"} == 0) or (0 * up{job=\"main-desktop\"})",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "System timings",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 25, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "s", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Boot after firmware",
+          "expr": "desktop_boot_seconds{job=\"main-desktop\"}",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "legendFormat": "Latest Nix build",
+          "expr": "desktop_build_duration_seconds{job=\"main-desktop\"}",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "MangoHud • average frame rate",
+      "type": "timeseries",
+      "gridPos": {"x": 8, "y": 25, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "fps", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [{"refId": "A", "legendFormat": "Last report", "expr": "desktop_mangohud_fps{job=\"main-desktop\"}", "instant": false, "range": true}]
+    },
+    {
+      "id": 18,
+      "title": "MangoHud • p99 frame time",
+      "type": "timeseries",
+      "gridPos": {"x": 16, "y": 25, "h": 7, "w": 8},
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "fieldConfig": {"defaults": {"unit": "s", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Last report",
+          "expr": "desktop_mangohud_p99_seconds{job=\"main-desktop\"}",
+          "instant": false,
+          "range": true
+        }
+      ]
+    }
+  ]
+}

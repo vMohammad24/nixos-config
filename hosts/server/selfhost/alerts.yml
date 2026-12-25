@@ -2,7 +2,7 @@ groups:
   - name: server
     rules:
       - alert: PrometheusTargetDown
-        expr: up == 0
+        expr: up{job!="main-desktop"} == 0
         for: 5m
         labels:
           severity: critical

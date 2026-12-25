@@ -8,6 +8,7 @@
     ./fortnite-eac.nix
     ./hardware.nix
     ./moonshine.nix
+    ./monitoring.nix
     ./rffmpeg.nix
     ./services.nix
     ./users.nix

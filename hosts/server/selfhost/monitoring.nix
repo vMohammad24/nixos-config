@@ -5,7 +5,7 @@
   pkgs,
   ...
 }: let
-  inherit (import ./constants.nix) internalDomain;
+  inherit (import ./constants.nix) internalDomain desktopIp;
 
   grafanaPort = 3001;
   promPort = 9090;
@@ -39,18 +39,7 @@
     static_configs = [{targets = ["127.0.0.1:${toString port}"];}];
   };
 in {
-  options.myConfig.monitoring.enable = lib.mkEnableOption "Prometheus and Grafana monitoring";
-
   config = lib.mkIf config.myConfig.monitoring.enable {
-    services.prometheus.exporters.node = {
-      enable = true;
-      listenAddress = "127.0.0.1";
-      enabledCollectors = ["rapl" "textfile"];
-      extraFlags = [
-        "--collector.textfile.directory=/var/lib/prometheus-node-exporter-text-files"
-        "--collector.hwmon.chip-exclude=nvme"
-      ];
-    };
     services.prometheus.exporters.systemd = {
       enable = true;
       listenAddress = "127.0.0.1";
@@ -88,12 +77,6 @@ in {
       enable = true;
       autodetect = true;
     };
-
-    services.udev.extraRules = ''
-      SUBSYSTEM=="powercap", ACTION=="add", RUN+="${pkgs.coreutils}/bin/chgrp node-exporter /sys/%p/energy_uj", RUN+="${pkgs.coreutils}/bin/chmod 0440 /sys/%p/energy_uj"
-    '';
-
-    boot.kernelModules = ["intel_rapl_common"];
 
     systemd.services.speedtest-exporter = {
       description = "internet speed test exporter";
@@ -191,6 +174,11 @@ in {
       scrapeConfigs =
         [
           (scrape "node" 9100)
+          {
+            job_name = "main-desktop";
+            scrape_interval = "15s";
+            static_configs = [{targets = ["${desktopIp}:9100"];}];
+          }
           (scrape "systemd" 9558)
           (scrape "wireguard" 9586)
           (scrape "smartctl" 9633)

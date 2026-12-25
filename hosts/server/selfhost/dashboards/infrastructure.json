@@ -73,7 +73,7 @@
 				{
 					"refId": "A",
 					"datasource": { "type": "prometheus", "uid": "${datasource}" },
-					"expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)"
+					"expr": "100 - (avg(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[5m])) * 100)"
 				}
 			]
 		},
@@ -108,7 +108,7 @@
 				{
 					"refId": "A",
 					"datasource": { "type": "prometheus", "uid": "${datasource}" },
-					"expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)"
+					"expr": "100 * (1 - node_memory_MemAvailable_bytes{job=\"node\"} / node_memory_MemTotal_bytes{job=\"node\"})"
 				}
 			]
 		},
@@ -200,13 +200,13 @@
 				{
 					"refId": "A",
 					"datasource": { "type": "prometheus", "uid": "${datasource}" },
-					"expr": "rate(node_network_receive_bytes_total{device!=\"lo\"}[5m])",
+					"expr": "rate(node_network_receive_bytes_total{job=\"node\",device!=\"lo\"}[5m])",
 					"legendFormat": "{{device}} received"
 				},
 				{
 					"refId": "B",
 					"datasource": { "type": "prometheus", "uid": "${datasource}" },
-					"expr": "-rate(node_network_transmit_bytes_total{device!=\"lo\"}[5m])",
+					"expr": "-rate(node_network_transmit_bytes_total{job=\"node\",device!=\"lo\"}[5m])",
 					"legendFormat": "{{device}} sent"
 				}
 			]
@@ -462,7 +462,7 @@
 				{
 					"refId": "A",
 					"datasource": { "type": "prometheus", "uid": "${datasource}" },
-					"expr": "sum(rate(node_rapl_package_joules_total{path=~\"/sys/class/powercap/intel-rapl:[0-9]+\"}[5m]))"
+					"expr": "sum(rate(node_rapl_package_joules_total{job=\"node\",path=~\"/sys/class/powercap/intel-rapl:[0-9]+\"}[5m]))"
 				}
 			]
 		},
@@ -488,7 +488,7 @@
 				{
 					"refId": "A",
 					"datasource": { "type": "prometheus", "uid": "${datasource}" },
-					"expr": "sum(rate(node_rapl_package_joules_total{path=~\"/sys/class/powercap/intel-rapl:[0-9]+\"}[5m]))",
+					"expr": "sum(rate(node_rapl_package_joules_total{job=\"node\",path=~\"/sys/class/powercap/intel-rapl:[0-9]+\"}[5m]))",
 					"legendFormat": "package power"
 				}
 			]

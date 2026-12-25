@@ -11,6 +11,7 @@
   networking.hostName = "main-desktop";
 
   myConfig.ai.enable = true;
+  myConfig.monitoring.enable = true;
   myConfig.desktops.hyprland.enable = true;
   myConfig.desktops.mango.enable = false;
   myConfig.desktops.niri.enable = false;
