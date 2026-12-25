@@ -25,6 +25,9 @@
     ${pkgs.coreutils}/bin/printf \
       'restic_backup_last_success_timestamp_seconds{backup="%s"} %s\n' \
       "$backup_name" "$(${pkgs.coreutils}/bin/date +%s)" >"$metric_tmp"
+    read -r damaged < /var/tmp/sqlite-damaged-count
+    ${pkgs.coreutils}/bin/printf 'restic_damaged_sqlite_databases{backup="%s"} %s\n' \
+      "$backup_name" "$damaged" >>"$metric_tmp"
     ${pkgs.coreutils}/bin/chmod 0644 "$metric_tmp"
     ${pkgs.coreutils}/bin/mv "$metric_tmp" \
       "${metricsDir}/restic_backup_''${backup_name}.prom"

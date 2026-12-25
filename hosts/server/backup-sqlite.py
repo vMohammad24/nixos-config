@@ -8,6 +8,21 @@ from contextlib import closing
 from pathlib import Path
 
 
+def integrity(db):
+    try:
+        return db.execute("PRAGMA quick_check(1)").fetchone() == ("ok",)
+    except sqlite3.OperationalError as error:
+        if not str(error).startswith(("no such collation sequence:", "no such function:",
+                                      "unknown function:", "no such module:")):
+            raise
+        db.execute("SELECT count(*) FROM sqlite_schema").fetchone()
+        return None
+    except sqlite3.DatabaseError as error:
+        if error.sqlite_errorcode & 255 != sqlite3.SQLITE_CORRUPT:
+            raise
+        return False
+
+
 def snapshot(source, target):
     started = time.monotonic()
 
@@ -19,18 +34,15 @@ def snapshot(source, target):
     with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db:
         with closing(sqlite3.connect(target)) as copy:
             db.backup(copy, pages=1024, progress=progress)
-            try:
-                if copy.execute("PRAGMA quick_check(1)").fetchone() != ("ok",):
-                    raise ValueError(f"Invalid SQLite snapshot for {source}")
-            except sqlite3.OperationalError as error:
-                if not str(error).startswith(("no such collation sequence:", "no such function:",
-                                              "unknown function:", "no such module:")):
-                    raise
-                copy.execute("SELECT count(*) FROM sqlite_schema").fetchone()
+            valid = integrity(copy)
+            if valid is None:
                 print(f"Only checked the schema for {source} (custom SQLite extension)")
+            elif not valid and integrity(db) is not False:
+                raise ValueError(f"SQLite snapshot differs from healthy source {source}")
     metadata = source.stat()
     os.chown(target, metadata.st_uid, metadata.st_gid)
     target.chmod(stat.S_IMODE(metadata.st_mode) & 0o777)
+    return valid is not False
 
 
 def fail_on_error(error):
@@ -38,6 +50,7 @@ def fail_on_error(error):
 
 
 def prepare(destination, roots):
+    damaged = 0
     destination.mkdir(mode=0o700)
     with (destination.parent / "sqlite-excludes").open("x") as excludes:
         for root in roots:
@@ -55,11 +68,20 @@ def prepare(destination, roots):
                             continue
                     if any(char in str(source) for char in "\r\n$*?[]\\"):
                         raise ValueError(f"Unsupported Restic pattern characters in {source}")
-                    snapshot(source, destination / source.relative_to("/"))
+                    relative = source.relative_to("/")
+                    target = destination / relative
+                    if not snapshot(source, target):
+                        quarantined = destination / ".damaged" / relative
+                        quarantined.parent.mkdir(parents=True, exist_ok=True)
+                        target.rename(quarantined)
+                        print(f"SQLite integrity failure on source and copy: {source}", flush=True)
+                        damaged += 1
                     for suffix in ("", "-shm", "-wal", "-journal"):
                         print(f"{source}{suffix}", file=excludes)
+    return damaged
 
 
 if __name__ == "__main__":
     os.umask(0o077)
-    prepare(Path(sys.argv[1]), [Path(arg) for arg in sys.argv[2:]])
+    count = prepare(Path(sys.argv[1]), [Path(arg) for arg in sys.argv[2:]])
+    Path("/var/tmp/sqlite-damaged-count").write_text(f"{count}\n")

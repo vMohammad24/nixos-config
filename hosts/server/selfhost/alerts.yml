@@ -46,6 +46,15 @@ groups:
           summary: 'Server backup mount is missing'
           description: 'Check /mnt/HDD before retrying Restic or starting the media stack.'
 
+      - alert: ResticDamagedSQLite
+        expr: restic_damaged_sqlite_databases > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'SQLite integrity failure in {{ $labels.backup }} backup'
+          description: 'Check the Restic service journal. Damaged database copies are under var/tmp/restic-sqlite/.damaged in the snapshot.'
+
       - alert: ResticBackupFailed
         expr: node_systemd_unit_state{state="failed", name=~"restic-backups-(local|s3).service"} == 1
         for: 1m
