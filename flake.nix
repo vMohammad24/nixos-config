@@ -169,6 +169,14 @@
       deploy = app maintenance.deploy "Switch server with timed rollback";
     };
 
+    checks.x86_64-linux.sqlite-backups = let
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    in
+      pkgs.runCommand "sqlite-backups-check" {} ''
+        ${pkgs.python3}/bin/python3 ${./hosts/server/test-backup-sqlite.py} ${./hosts/server/backup-sqlite.py}
+        touch $out
+      '';
+
     checks.x86_64-linux.monitoring-configs = let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       alertmanagerConfig = pkgs.writeText "alertmanager-unchecked.json" (
