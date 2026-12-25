@@ -163,7 +163,7 @@
         meta = {inherit description;};
       };
     in {
-      update = app maintenance.update "Validate updates in a temporary worktree";
+      update = app maintenance.update "Apply updates after both hosts pass validation";
       deploy = app maintenance.deploy "Switch server with timed rollback";
     };
 

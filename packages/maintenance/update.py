@@ -103,7 +103,7 @@ def validate(tmp, compare):
                 print("Large change. Review the closure diff before switching.")
 
 
-def test(args, tmp, patch):
+def test(args, tmp):
     original = inputs()
     flake = Path("flake.nix")
     for line in flake.read_text().splitlines():
@@ -146,14 +146,11 @@ def test(args, tmp, patch):
         raise
     if candidate != [path.read_bytes() for path in files]:
         raise RuntimeError("Flake changed during validation")
-    diff = run("git", "diff", "--", *files, capture=True)
-    if diff:
-        patch.write_text(diff)
-        print(f"Validated patch saved to {patch}")
+    return run("git", "diff", "--binary", "--", *files, capture=True)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Validate NixOS changes in a disposable worktree")
+    parser = argparse.ArgumentParser(description="Apply flake updates after checking and building both hosts in a disposable worktree")
     parser.add_argument("inputs", nargs="*", help="input names, default all")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--probe-git-pins", action="store_true", help="trial unpinned Git URLs in isolation")
@@ -177,17 +174,28 @@ def main():
             tmp = Path(directory)
             tree = tmp / "tree"
             patch = Path(read("git", "rev-parse", "--absolute-git-dir")) / f"update-{time.time_ns()}.patch"
-            changes = run("git", "diff", "--binary", "HEAD", capture=True)
-            run("git", "worktree", "add", "--detach", tree, "HEAD")
+            head = read("git", "rev-parse", "HEAD")
+            changes = run("git", "diff", "--binary", head, capture=True)
+            run("git", "worktree", "add", "--detach", tree, head)
             try:
                 os.chdir(tree)
                 if changes:
                     run("git", "apply", "--index", "-", input=changes)
-                test(args, tmp, patch)
-                result = f"Both NixOS systems passed validation for {scope}"
+                baseline = read("git", "write-tree")
+                diff = test(args, tmp)
             finally:
                 os.chdir(root)
                 run("git", "worktree", "remove", "--force", tree)
+            result = f"Both NixOS systems passed validation for {scope}"
+            if diff:
+                patch.write_text(diff)
+                result = f"Validated {scope} but could not apply the update. Patch saved to {patch}"
+                if read("git", "rev-parse", "HEAD") != head or sp.run(["git", "diff", "--quiet", baseline, "--"]).returncode:
+                    sys.exit("Checkout changed during validation. Leaving it untouched.")
+                run("git", "apply", "-", input=diff)
+                result = f"Validated and applied updates for {scope}"
+            elif diff == "":
+                result = f"Both NixOS systems passed validation. No updates for {scope}"
     finally:
         print(result, flush=True)
         sp.run(["notify-send", "NixOS", result], check=False)
