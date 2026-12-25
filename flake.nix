@@ -144,6 +144,18 @@
     home-manager,
     ...
   } @ inputs: {
+    devShells.x86_64-linux = let
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    in {
+      default = pkgs.mkShellNoCC {
+        packages = with pkgs; [alejandra nixd shellcheck jq nvd prometheus.cli];
+      };
+      rust = pkgs.mkShell {
+        packages = with pkgs; [cargo rustc rustfmt clippy rust-analyzer pkg-config openssl sqlite];
+        RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+      };
+    };
+
     apps.x86_64-linux = let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       maintenance = import ./packages/maintenance {inherit pkgs;};
@@ -180,13 +192,7 @@
         export DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/0/placeholder
         envsubst -i ${alertmanagerConfig} -o alertmanager.yml
         amtool check-config alertmanager.yml
-        jq empty \
-          ${./hosts/server/selfhost/dashboards/infrastructure.json} \
-          ${./hosts/server/selfhost/dashboards/server-logs.json} \
-          ${./hosts/server/selfhost/dashboards/server-overview.json} \
-          ${./hosts/server/selfhost/dashboards/speedtest.json} \
-          ${./hosts/server/selfhost/dashboards/tidal-subsonic.json} \
-          ${./hosts/server/selfhost/dashboards/unbound.json}
+        jq empty ${./hosts/server/selfhost/dashboards}/*.json
 
         grep -F 'transport="kernel"' ${./hosts/server/selfhost/loki-rules/fake/server.yml}
         grep -F '| __error__=""' ${./hosts/server/selfhost/loki-rules/fake/server.yml}
