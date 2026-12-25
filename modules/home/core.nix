@@ -65,17 +65,25 @@ in {
     };
   };
 
-  gtk = lib.mkIf isDesktop {
-    enable = true;
-    gtk3.bookmarks = let
-      home = config.home.homeDirectory;
-    in
-      map (dir: "file://${home}/${dir}") [
-        "Documents"
-        "Downloads"
-        "Pictures"
-      ];
-  };
+  gtk.enable = lib.mkIf isDesktop true;
+
+  home.activation.gtkBookmarks = lib.mkIf isDesktop (let
+    bookmarks = lib.escapeShellArg "${config.xdg.configHome}/gtk-3.0/bookmarks";
+    defaults = pkgs.writeText "gtk-bookmarks" (lib.concatMapStrings (dir: "file://${config.home.homeDirectory}/${dir}\n") [
+      "Documents"
+      "Downloads"
+      "Pictures"
+    ]);
+  in
+    lib.hm.dag.entryAfter ["linkGeneration"] ''
+      if [[ ! -L ${bookmarks} ]]; then
+        if [[ ! -e ${bookmarks} ]]; then
+          run ${pkgs.coreutils}/bin/install -Dm644 ${defaults} ${bookmarks}
+        elif [[ -f ${bookmarks} && ! -w ${bookmarks} ]]; then
+          run ${pkgs.coreutils}/bin/chmod u+w ${bookmarks}
+        fi
+      fi
+    '');
 
   programs.mpv = lib.mkIf isDesktop {
     enable = true;
