@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: {
@@ -16,17 +17,32 @@
 
   services.timesyncd.servers = ["162.159.200.1" "162.159.200.123"];
 
-  systemd.services = {
-    cloudflared-tunnel-3d9a81e9-9dab-43a5-b910-2240006a90dc.startLimitIntervalSec = 0;
-    cloudflared-tunnel-b6180c38-8f39-4f1a-a115-ca4e29e9ca04.startLimitIntervalSec = 0;
-    searx = {
-      startLimitIntervalSec = 0;
-      serviceConfig = {
-        Restart = "on-failure";
-        RestartSec = 15;
+  systemd.services =
+    lib.mapAttrs' (id: port:
+      lib.nameValuePair "cloudflared-tunnel-${id}" {
+        startLimitIntervalSec = 0;
+        after = ["unbound.service"];
+        wants = ["unbound.service"];
+        environment.TUNNEL_METRICS = "127.0.0.1:${toString port}";
+        serviceConfig.RestartSec = 5;
+      }) (import ./tunnels.nix)
+    // {
+      rfkill-block-wifi = {
+        wantedBy = ["multi-user.target"];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${pkgs.util-linux}/bin/rfkill block wifi";
+        };
+      };
+
+      searx = {
+        startLimitIntervalSec = 0;
+        serviceConfig = {
+          Restart = "on-failure";
+          RestartSec = 15;
+        };
       };
     };
-  };
 
   boot.kernel.sysctl = {
     "net.ipv6.conf.all.accept_ra" = 2;
@@ -63,14 +79,6 @@
   services.udev.extraRules = ''
     SUBSYSTEM=="cpu", ACTION=="add", ATTR{cpufreq/energy_performance_preference}="power"
   '';
-
-  systemd.services.rfkill-block-wifi = {
-    wantedBy = ["multi-user.target"];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.util-linux}/bin/rfkill block wifi";
-    };
-  };
 
   services.logind.settings = {
     Login = {
