@@ -20,10 +20,24 @@
       pending=/run/server-deploy.pending
       case "$1" in
         arm)
-          [[ ! -e $pending ]] || { echo "Deployment already pending" >&2; exit 1; }
           previous=$(readlink -f /run/current-system)
           [[ $previous == /nix/store/*-nixos-system-server-* ]]
-          [[ $previous == "$(readlink -f /nix/var/nix/profiles/system)" ]]
+          [[ $previous == "$(readlink -f /nix/var/nix/profiles/system)" ]] || {
+            echo "Running system and boot profile differ. Check server-rollback.timer." >&2
+            exit 1
+          }
+          if [[ -e $pending ]]; then
+            timer=$(systemctl show server-rollback.timer -p ActiveState --value)
+            service=$(systemctl show server-rollback.service -p ActiveState --value)
+            if [[ $timer != inactive || ( $service != failed && $service != inactive ) ]]; then
+              echo "Deployment already pending" >&2
+              exit 1
+            fi
+            if [[ $service == failed ]]; then
+              systemctl reset-failed server-rollback.service
+            fi
+            echo "Replacing stale deployment marker after rollback." >&2
+          fi
           id=$(cat /proc/sys/kernel/random/uuid)
           systemd-run --quiet --unit=server-rollback --on-active=10m --timer-property=AccuracySec=1s \
             ${rollback}/bin/rollback-server "$previous"
