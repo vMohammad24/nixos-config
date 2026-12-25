@@ -1,4 +1,5 @@
 import argparse
+from functools import cache
 import json
 import os
 import re
@@ -7,6 +8,14 @@ import subprocess as sp
 import sys
 import tempfile
 import time
+
+
+BLOCKLISTS = {
+    "hagezi-pro": "main",
+    "hagezi-tif": "main",
+    "hagezi-whitelist-referral": "main",
+    "windows-spy-blocker-hosts": "master",
+}
 
 
 def run(*args, capture=False, **kwargs):
@@ -21,6 +30,34 @@ def inputs():
     lock = json.loads(Path("flake.lock").read_text())
     nodes = lock["nodes"]
     return {name: nodes[key]["locked"] for name, key in nodes[lock["root"]]["inputs"].items()}
+
+
+@cache
+def branch_head(repo, branch):
+    ref = f"refs/heads/{branch}"
+    result = read("git", "ls-remote", "--exit-code", f"https://github.com/{repo}.git", ref)
+    if not re.fullmatch(r"[0-9a-f]{40}\t" + re.escape(ref), result):
+        raise ValueError(f"Invalid revision for {repo} {branch}")
+    return result.split()[0]
+
+
+def update(names):
+    flake = Path("flake.nix")
+    text = flake.read_text()
+    for name, branch in BLOCKLISTS.items():
+        if names and name not in names:
+            continue
+        pattern = (rf'\b{re.escape(name)}\s*=\s*\{{\s*url\s*=\s*"file\+https://raw\.githubusercontent\.com/'
+                   r'([\w.-]+/[\w.-]+)/([0-9a-f]{40})(?=/)')
+        matches = list(re.finditer(pattern, text))
+        if len(matches) != 1:
+            raise ValueError(f"Expected one pinned GitHub URL for {name}")
+        match = matches[0]
+        rev = branch_head(match[1], branch)
+        text = text[:match.start(2)] + rev + text[match.end(2):]
+    if text != flake.read_text():
+        flake.write_text(text)
+    run("nix", "flake", "update", *names)
 
 
 def build(host, output):
@@ -76,7 +113,8 @@ def test(args, tmp, patch):
         validate(tmp, {})
         return
     old = {host: build(host, tmp / ("old-" + host)) for host in ("server", "main-desktop")}
-    base = Path("flake.lock").read_bytes()
+    files = (flake, Path("flake.lock"))
+    base = {path: path.read_bytes() for path in files}
     if args.probe_git_pins:
         trial, count = re.subn(r'(git\+https://[^"?]+)\?rev=[0-9a-f]{40}"', r'\1"', flake.read_text())
         if not count:
@@ -88,26 +126,27 @@ def test(args, tmp, patch):
         return
     changed = args.inputs or list(original)
     try:
-        run("nix", "flake", "update", *args.inputs)
-        candidate = Path("flake.lock").read_bytes()
+        update(args.inputs)
+        candidate = [path.read_bytes() for path in files]
         changed = [key for key, value in inputs().items() if original.get(key) != value]
         print("Changed direct inputs", ", ".join(changed) or "none", flush=True)
         validate(tmp, old)
     except sp.CalledProcessError:
         if args.diagnose and len(changed) > 1:
             for key in changed:
-                Path("flake.lock").write_bytes(base)
+                for path, data in base.items():
+                    path.write_bytes(data)
                 try:
-                    run("nix", "flake", "update", key)
+                    update([key])
                     validate(tmp, {})
                 except sp.CalledProcessError:
                     print(f"Failed independently: {key}", flush=True)
                 else:
                     print(f"Passed independently: {key}", flush=True)
         raise
-    if candidate != Path("flake.lock").read_bytes():
-        raise RuntimeError("Lock changed during validation")
-    diff = run("git", "diff", "--", "flake.lock", capture=True)
+    if candidate != [path.read_bytes() for path in files]:
+        raise RuntimeError("Flake changed during validation")
+    diff = run("git", "diff", "--", *files, capture=True)
     if diff:
         patch.write_text(diff)
         print(f"Validated patch saved to {patch}")
@@ -119,6 +158,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--probe-git-pins", action="store_true", help="trial unpinned Git URLs in isolation")
     mode.add_argument("--check", action="store_true", help="validate current checkout without updating")
+    mode.add_argument("--blocklists", action="store_true", help="update only Unbound blocklists")
     parser.add_argument("--diagnose", action="store_true", help="retry changed inputs separately on failure")
     parser.add_argument("--ntfy", action="store_true", help="also notify the LAN server-maintenance topic")
     args = parser.parse_args()
@@ -126,8 +166,10 @@ def main():
     os.chdir(root)
     if not Path("flake.nix").exists() or not Path("hosts/main-desktop").is_dir():
         parser.error("run inside nixos-config")
-    if set(args.inputs) - inputs().keys() or ((args.check or args.probe_git_pins) and args.inputs):
+    if set(args.inputs) - inputs().keys() or ((args.check or args.probe_git_pins or args.blocklists) and args.inputs):
         parser.error("select valid input names or use a validation mode alone")
+    if args.blocklists:
+        args.inputs = list(BLOCKLISTS)
     scope = ", ".join(args.inputs) or ("current tree" if args.check else "Git pins" if args.probe_git_pins else "all inputs")
     result = f"Validation failed for {scope}"
     try:

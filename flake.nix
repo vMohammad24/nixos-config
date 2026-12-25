@@ -57,19 +57,19 @@
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
     nix-amd-ai.url = "github:noamsto/nix-amd-ai";
     hagezi-pro = {
-      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt";
+      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/pro.txt";
       flake = false;
     };
     hagezi-tif = {
-      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.txt";
+      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/tif.txt";
       flake = false;
     };
     hagezi-whitelist-referral = {
-      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/whitelist-referral.txt";
+      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/whitelist-referral.txt";
       flake = false;
     };
     windows-spy-blocker-hosts = {
-      url = "file+https://raw.githubusercontent.com/crazy-max/WindowsSpyBlocker/master/data/hosts/spy.txt";
+      url = "file+https://raw.githubusercontent.com/crazy-max/WindowsSpyBlocker/87266541e57a5f4332d8fd939f2a03675566e17c/data/hosts/spy.txt";
       flake = false;
     };
     speedtest-exporter = {
