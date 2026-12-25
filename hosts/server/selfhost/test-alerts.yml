@@ -1,0 +1,27 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 30s
+tests:
+  - interval: 30s
+    input_series:
+      - series: 'node_systemd_service_restart_total{job="node",name="qui.service"}'
+        values: '0+2x6 12+0x9'
+      - series: 'up{job="cloudflared",unit="tunnel",instance="localhost"}'
+        values: '1+0x15'
+      - series: 'cloudflared_tunnel_ha_connections{job="cloudflared",instance="localhost"}'
+        values: '0+0x6 4+0x9'
+      - series: 'server_deployment_event_seconds{job="node",instance="localhost",event="failed",unit="server",generation="old"}'
+        values: '1+0x15'
+      - series: 'server_deployment_event_seconds{job="node",instance="localhost",event="rollback_failed",unit="server",generation="old"}'
+        values: '1+0x15'
+      - series: 'server_deployment_event_seconds{job="node",instance="localhost",event="confirmed",unit="server",generation="new"}'
+        values: '_ _ _ _ _ _ _ 210+0x8'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname=~"DeploymentFailed|DeploymentRollbackFailed|ServiceRestartLoop|CloudflareTunnelDisconnected",alertstate="firing"})
+        eval_time: 3m
+        exp_samples:
+          - labels: '{}'
+            value: 4
+      - expr: count(ALERTS{alertname=~"DeploymentFailed|DeploymentRollbackFailed|ServiceRestartLoop|CloudflareTunnelDisconnected",alertstate="firing"})
+        eval_time: 7m
+        exp_samples: []

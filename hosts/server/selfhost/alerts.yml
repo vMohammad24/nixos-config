@@ -137,3 +137,56 @@ groups:
         annotations:
           summary: 'Honcho dreams are due but not running'
           description: 'A dream has been due for over 12 hours; the idle-timeout cycle is not executing.'
+
+      - alert: ServiceRestartLoop
+        expr: increase(node_systemd_service_restart_total{job="node"}[3m]) >= 3 and changes(node_systemd_service_restart_total{job="node"}[2m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: '{{ $labels.name }} is restarting repeatedly'
+          description: 'Automatic restarts continue. Check the unit journal and the last deployment.'
+
+      - alert: CloudflareTunnelDisconnected
+        expr: up{job="cloudflared"} == 0 or (up{job="cloudflared"} unless on(instance) cloudflared_tunnel_ha_connections{job="cloudflared"} > 0)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: '{{ $labels.unit }} has no confirmed connection'
+          description: 'The tunnel has zero connections or the metrics endpoint is unavailable.'
+
+      - alert: DeploymentFailed
+        expr: |
+          (time() - server_deployment_event_seconds{event="failed"} < 600)
+          unless on(job,instance,unit)
+          (server_deployment_event_seconds{event="confirmed"} >= on(job,instance,unit) server_deployment_event_seconds{event="failed"})
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Server deployment encountered a failure'
+          description: 'A snapshot, activation or health check failed in the last ten minutes. No subsequent deployment has been confirmed.'
+
+      - alert: DeploymentRollbackStarted
+        expr: time() - server_deployment_event_seconds{event="rollback"} < 600
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Automatic server rollback triggered'
+          description: 'The deployment timer expired. Check the server-rollback journal for recovery details.'
+
+      - alert: DeploymentRollbackFailed
+        expr: server_deployment_event_seconds{event="rollback_failed"} > ignoring(event,generation) group_left max by(job,instance,unit) (server_deployment_event_seconds{event=~"confirmed|recovered"}) or (server_deployment_event_seconds{event="rollback_failed"} unless on(job,instance,unit) server_deployment_event_seconds{event=~"confirmed|recovered"})
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Server rollback failed'
+          description: 'Automatic recovery did not complete. Inspect server-rollback.service and the protected deployment snapshots.'
+
+      - alert: DatabaseMigrationIncompatible
+        expr: time() - server_deployment_event_seconds{event="migration"} < 3600
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Migration protection triggered for {{ $labels.unit }}'
+          description: 'A schema change or migration error made downgrade unsafe. Check the retained application and its recovery snapshot.'

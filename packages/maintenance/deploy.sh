@@ -3,6 +3,8 @@ remote() {
   ssh -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 "$target" "$@"
 }
 
+guard='sudo -n /run/current-system/sw/bin/server-deploy'
+
 health() {
   remote bash -se -o pipefail <<'CHECK'
 for unit in sshd nginx postgresql unbound netbird-server prometheus jellyfin vaultwarden nscd wg qbittorrent cloudflared-tunnel-*.service; do
@@ -18,7 +20,7 @@ curl -fsS --max-time 8 http://127.0.0.1:9713/metrics | grep '^qbittorrent_app_ve
 }
 failed=$(systemctl --failed --no-legend --plain)
 [[ -z $failed ]] || { echo "$failed" >&2; exit 1; }
-server-report --check-health
+sudo -n /run/current-system/sw/bin/server-deploy probe
 CHECK
 }
 
@@ -27,13 +29,26 @@ switch_server() {
 }
 
 wait_healthy() {
-  local attempt
+  local attempt sample previous="" stable=0
   for attempt in {1..12}; do
-    if [[ $(remote readlink -f /run/current-system) == "$system" ]] && health; then
-      return 0
+    if [[ $(remote readlink -f /run/current-system) == "$system" ]] && sample=$(health); then
+      if [[ $sample == "$previous" ]]; then
+        stable=$((stable + 1))
+      else
+        stable=1
+      fi
+      previous=$sample
+      echo "Healthy sample $stable/3"
+      if (( stable == 3 )); then
+        echo "${sample%$'\n'*}"
+        return 0
+      fi
+    else
+      stable=0
+      previous=""
+      echo "Health check $attempt failed." >&2
     fi
-    echo "Health check $attempt failed." >&2
-    if (( attempt < 12 )); then sleep 10; fi
+    if (( attempt < 12 )); then sleep 15; fi
   done
   return 1
 }
@@ -49,7 +64,8 @@ check_profile() {
 }
 
 if [[ ${1:-} == --check ]]; then
-  health
+  sample=$(health)
+  echo "${sample%$'\n'*}"
   check_profile
   exit
 fi
@@ -58,6 +74,7 @@ tmp=$(mktemp -d)
 cleanup() {
   rm -rf "$tmp"
   if [[ -n ${id:-} ]]; then
+    remote "$guard failure" <<<"$id" || true
     echo "Deployment unconfirmed. Check server-rollback.timer on the server." >&2
   fi
 }
@@ -65,11 +82,12 @@ trap cleanup EXIT
 nix build --out-link "$tmp/server" .#nixosConfigurations.server.config.system.build.toplevel
 system=$(readlink -f "$tmp/server")
 nix copy --to "ssh://$target" "$system"
-guard='sudo -n /run/current-system/sw/bin/server-deploy'
-started=$SECONDS
+echo "Preparing recovery snapshots and arming rollback."
 id=$(remote "$guard arm")
+started=$SECONDS
 echo "Rollback armed for ten minutes. Checking the new generation before confirming."
 if ! switch_server; then
+  remote "$guard failure" <<<"$id" || true
   echo "Switch failed. Checking whether the target generation recovered." >&2
   wait_healthy
   if (( SECONDS - started >= 300 )); then

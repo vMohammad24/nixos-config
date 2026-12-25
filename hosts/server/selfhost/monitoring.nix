@@ -40,6 +40,7 @@
   };
 in {
   config = lib.mkIf config.myConfig.monitoring.enable {
+    services.prometheus.exporters.node.extraFlags = ["--collector.systemd.enable-restarts-metrics"];
     services.prometheus.exporters.systemd = {
       enable = true;
       listenAddress = "127.0.0.1";
@@ -175,6 +176,14 @@ in {
         [
           (scrape "node" 9100)
           {
+            job_name = "cloudflared";
+            scrape_interval = "15s";
+            static_configs = lib.mapAttrsToList (id: port: {
+              targets = ["127.0.0.1:${toString port}"];
+              labels.unit = "cloudflared-tunnel-${id}.service";
+            }) (import ../tunnels.nix);
+          }
+          {
             job_name = "main-desktop";
             scrape_interval = "15s";
             static_configs = [{targets = ["${desktopIp}:9100"];}];
@@ -215,7 +224,15 @@ in {
       configuration = {
         route = {
           receiver = "discord";
-          group_by = ["alertname"];
+          group_by = ["alertname" "unit" "name"];
+          routes = [
+            {
+              receiver = "discord";
+              matchers = ["alertname=~\"Deployment.*|DatabaseMigrationIncompatible|ServiceRestartLoop|CloudflareTunnelDisconnected\""];
+              group_wait = "5s";
+              group_interval = "1m";
+            }
+          ];
           group_wait = "30s";
           group_interval = "5m";
           repeat_interval = "4h";
@@ -228,7 +245,7 @@ in {
                 webhook_url = "$DISCORD_WEBHOOK_URL";
                 send_resolved = true;
                 title = "{{ .Status | toUpper }}: {{ .CommonLabels.alertname }}";
-                message = "{{ range .Alerts }}**{{ .Annotations.summary }}**\n{{ .Annotations.description }}{{ end }}";
+                message = "{{ range .Alerts }}**{{ .Annotations.summary }}**\n{{ .Annotations.description }}\n{{ if .Labels.generation }}Generation `{{ .Labels.generation }}` · {{ end }}Started {{ .StartsAt.UTC.Format \"15:04:05 UTC\" }}\n{{ end }}";
               }
             ];
           }

@@ -44,5 +44,5 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: 'Service {{ $labels.unit }} is repeatedly failing'
-          description: 'The service entered a failed state at least three times during the last ten minutes.'
+          summary: 'Recent failures for {{ $labels.unit }}'
+          description: 'At least three failures were logged in the last ten minutes. This includes deployment restarts. Check ServiceRestartLoop for ongoing failures.'

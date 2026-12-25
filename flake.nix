@@ -175,6 +175,15 @@
         touch $out
       '';
 
+    checks.x86_64-linux.server-deployment = let
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    in
+      pkgs.runCommand "server-deployment-check" {} ''
+        ${pkgs.python3}/bin/python3 -B ${./hosts/server/test-deployment.py} ${./hosts/server/deployment-state.py} ${./hosts/server/backup-sqlite.py}
+        ${pkgs.bash}/bin/bash ${./hosts/server/test-deploy.sh} ${./packages/maintenance/deploy.sh}
+        touch $out
+      '';
+
     checks.x86_64-linux.monitoring-configs = let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       alertmanagerConfig = pkgs.writeText "alertmanager-unchecked.json" (
@@ -191,7 +200,10 @@
           pkgs.prometheus.cli
         ];
       } ''
-        promtool check rules ${./hosts/server/selfhost/alerts.yml}
+        cp ${./hosts/server/selfhost/alerts.yml} alerts.yml
+        cp ${./hosts/server/selfhost/test-alerts.yml} test-alerts.yml
+        promtool check rules alerts.yml
+        promtool test rules test-alerts.yml
         lokitool rules lint --dry-run ${./hosts/server/selfhost/loki-rules/fake/server.yml}
         alloy fmt --test ${./hosts/server/selfhost/loki.alloy}
         alloy validate ${./hosts/server/selfhost/loki.alloy}
