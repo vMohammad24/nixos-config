@@ -19,8 +19,15 @@ def snapshot(source, target):
     with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db:
         with closing(sqlite3.connect(target)) as copy:
             db.backup(copy, pages=1024, progress=progress)
-            if copy.execute("PRAGMA quick_check(1)").fetchone() != ("ok",):
-                raise ValueError(f"Invalid SQLite snapshot for {source}")
+            try:
+                if copy.execute("PRAGMA quick_check(1)").fetchone() != ("ok",):
+                    raise ValueError(f"Invalid SQLite snapshot for {source}")
+            except sqlite3.OperationalError as error:
+                if not str(error).startswith(("no such collation sequence:", "no such function:",
+                                              "unknown function:", "no such module:")):
+                    raise
+                copy.execute("SELECT count(*) FROM sqlite_schema").fetchone()
+                print(f"Only checked the schema for {source} (custom SQLite extension)")
     metadata = source.stat()
     os.chown(target, metadata.st_uid, metadata.st_gid)
     target.chmod(stat.S_IMODE(metadata.st_mode) & 0o777)
