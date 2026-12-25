@@ -1,4 +1,9 @@
-{...}: {
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   imports = [
     ./hardware-configuration.nix
     ./disko.nix
@@ -9,6 +14,16 @@
   ];
 
   networking.hostName = "main-desktop";
+
+  boot.bcachefs.modulePackage = let
+    inherit (config.boot.bcachefs) package;
+    module = config.boot.kernelPackages.callPackage package.kernelModule {
+      inherit (pkgs) rustPlatform cargo;
+    };
+  in
+    lib.mkIf (package.version == "1.40.2") (module.overrideAttrs (old: {
+      nativeBuildInputs = old.nativeBuildInputs ++ [pkgs.rustc pkgs.rust-bindgen];
+    }));
 
   myConfig.ai.enable = true;
   myConfig.monitoring.enable = true;
