@@ -288,7 +288,11 @@ in {
           after = ["wg.service"];
           wants = ["wg.service"];
         };
-        qbittorrent.unitConfig.PartOf = ["wg.service"];
+        qbittorrent = {
+          after = ["nscd.service"];
+          requires = ["nscd.service"];
+          unitConfig.PartOf = ["wg.service"];
+        };
         prowlarr-flaresolverr-sync = {
           description = "Configure FlareSolverr as a Prowlarr indexer proxy";
           after = [
