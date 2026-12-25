@@ -13,6 +13,7 @@ in {
     ./monitoring.nix
     ./netbird.nix
     ./ntfy.nix
+    ./maintenance.nix
     ./proxy.nix
     ./searx.nix
     ./unbound.nix
