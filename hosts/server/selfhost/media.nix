@@ -254,6 +254,16 @@ in {
         unitConfig.RequiresMountsFor = [mediaDir stateDir];
       }))
       {
+        bazarr.serviceConfig =
+          import ./sandbox.nix
+          // {
+            ReadWritePaths = ["${stateDir}/bazarr" "${mediaDir}/library"];
+          };
+        qui.serviceConfig =
+          import ./sandbox.nix
+          // {
+            ReadWritePaths = ["${stateDir}/qbittorrent/qui" mediaDir];
+          };
         flaresolverr.environment = {
           HOST = "127.0.0.1";
           LOG_LEVEL = "info";
@@ -275,13 +285,15 @@ in {
             "prowlarr-api.service"
           ];
           wantedBy = ["multi-user.target"];
-          serviceConfig = {
-            Type = "oneshot";
-            User = "prowlarr";
-            Group = "prowlarr";
-            ExecStart = lib.getExe syncProwlarrFlareSolverr;
-            RemainAfterExit = true;
-          };
+          serviceConfig =
+            import ./sandbox.nix
+            // {
+              Type = "oneshot";
+              User = "prowlarr";
+              Group = "prowlarr";
+              ExecStart = lib.getExe syncProwlarrFlareSolverr;
+              RemainAfterExit = true;
+            };
         };
       }
     ];

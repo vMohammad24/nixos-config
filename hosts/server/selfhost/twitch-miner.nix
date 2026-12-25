@@ -217,15 +217,20 @@ in {
     after = ["network-online.target"];
     environment.PYTHONPATH = "${src}";
     path = [python];
-    serviceConfig = {
-      User = "twitch-miner";
-      Group = "twitch-miner";
-      StateDirectory = "twitch-miner";
-      WorkingDirectory = "/var/lib/twitch-miner";
-      ExecStart = "${python}/bin/python3 ${runPy}";
-      Restart = "always";
-      RestartSec = 30;
-      RuntimeMaxSec = "1h";
-    };
+    serviceConfig =
+      import ./sandbox.nix
+      // {
+        UMask = "0077";
+        TasksMax = 256;
+        MemoryHigh = "512M";
+        User = "twitch-miner";
+        Group = "twitch-miner";
+        StateDirectory = "twitch-miner";
+        WorkingDirectory = "/var/lib/twitch-miner";
+        ExecStart = "${python}/bin/python3 ${runPy}";
+        Restart = "always";
+        RestartSec = 30;
+        RuntimeMaxSec = "1h";
+      };
   };
 }
