@@ -63,9 +63,14 @@ in {
       systemd.services.prometheus-node-exporter.serviceConfig = {
         IPAddressDeny = "any";
         IPAddressAllow = ["localhost" serverIp];
+        SupplementaryGroups = ["desktop-metrics"];
       };
 
-      systemd.tmpfiles.rules = ["d ${benchmarkDir} 2750 vmohammad node-exporter -"];
+      systemd.tmpfiles.rules = [
+        "d ${benchmarkDir} 2750 vmohammad node-exporter -"
+        "d ${metricsDir} 0750 desktop-metrics desktop-metrics -"
+        "z ${metricsDir}/host.prom 0640 desktop-metrics desktop-metrics -"
+      ];
       environment.systemPackages = [
         (pkgs.writeShellApplication {
           name = "mangohud-report";
@@ -81,15 +86,24 @@ in {
         })
       ];
 
+      users.groups.desktop-metrics = {};
+      users.users.desktop-metrics = {
+        isSystemUser = true;
+        group = "desktop-metrics";
+      };
+
       systemd.services.desktop-metrics = {
         description = "Collect boot, generation and reliability metrics";
         path = [pkgs.systemd pkgs.coreutils pkgs.gawk pkgs.getent];
         serviceConfig = {
           Type = "oneshot";
-          DynamicUser = true;
+          User = "desktop-metrics";
           SupplementaryGroups = ["systemd-journal"];
-          RuntimeDirectory = "desktop-metrics";
-          RuntimeDirectoryPreserve = "yes";
+          ReadWritePaths = [metricsDir];
+          UMask = "0027";
+          NoNewPrivileges = true;
+          RestrictSUIDSGID = true;
+          RemoveIPC = true;
           ProtectHome = true;
           ProtectSystem = "strict";
           PrivateTmp = true;
@@ -97,7 +111,7 @@ in {
         };
         script = ''
           set -euo pipefail
-          cd "$RUNTIME_DIRECTORY"
+          cd ${metricsDir}
           {
             echo "# HELP desktop_boot_seconds Seconds from kernel start to systemd startup completion."
             echo "# HELP desktop_generation Current NixOS system profile generation."
