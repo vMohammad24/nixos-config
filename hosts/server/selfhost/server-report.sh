@@ -32,7 +32,7 @@ if [[ ${1-} == --check-health ]]; then
 fi
 
 backup_age() {
-  local path metric timestamp now age
+  local path metric timestamp now age damaged
   path="/var/lib/prometheus-node-exporter-text-files/restic_backup_$1.prom"
   if ! read -r metric timestamp < "$path" ||
      [[ $metric != restic_backup_last_success_timestamp_seconds* || ! $timestamp =~ ^[0-9]+$ ]]; then
@@ -43,12 +43,17 @@ backup_age() {
   age=$((now - timestamp))
   printf '%dh ago' "$((age / 3600))"
   if ((age > 129600)); then printf ' (stale)'; fi
+  while read -r metric damaged; do
+    if [[ $metric == restic_damaged_sqlite_databases* && $damaged =~ ^[1-9][0-9]*$ ]]; then
+      printf ' (%s damaged SQLite copies quarantined)' "$damaged"
+    fi
+  done < "$path"
 }
 
 summary() {
   echo "$health"
   echo "Failed units: $(systemctl show -p NFailedUnits --value)"
-  echo "Last successful backup: local $(backup_age local), S3 $(backup_age s3)"
+  echo "Last completed backup: local $(backup_age local), S3 $(backup_age s3)"
   echo "Nix cleanup: $(systemctl show nh-clean.service -p Result --value)"
   echo "NixOS $(</run/current-system/nixos-version)"
   if [[ ! /run/current-system/kernel -ef /run/booted-system/kernel ]]; then
