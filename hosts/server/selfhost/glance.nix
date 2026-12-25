@@ -1,26 +1,5 @@
 let
-  myServices = [
-    {
-      title = "Jellyfin";
-      url = "https://media.creations.works/";
-      icon = "si:jellyfin";
-    }
-    {
-      title = "Seer";
-      url = "https://jellyseerr.creations.works/";
-      icon = "sh:jellyseerr";
-    }
-    {
-      title = "Vaultwarden";
-      url = "https://vw.vmohammad.dev";
-      icon = "si:bitwarden";
-    }
-    {
-      title = "TidalSubSonic";
-      url = "https://tidal.vmohammad.dev";
-      icon = "si:tidal";
-    }
-  ];
+  inherit (import ./constants.nix) sites servicePorts;
 
   leftColumn = {
     size = "small";
@@ -54,7 +33,7 @@ let
       {
         type = "monitor";
         title = "Infrastructure";
-        sites = myServices;
+        inherit sites;
       }
       {
         type = "rss";
@@ -113,7 +92,7 @@ in {
     settings = {
       server = {
         host = "127.0.0.1";
-        port = 8081;
+        port = servicePorts.home;
       };
       pages = [
         {

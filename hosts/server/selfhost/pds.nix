@@ -24,7 +24,7 @@
       server = {
         hostname = "pds.vmohammad.dev";
         host = "0.0.0.0";
-        port = 2583;
+        port = (import ./constants.nix).servicePorts.pds;
         user_handle_domains = ["vmohammad.dev"];
         contact_email = "vmohammad@vmohammad.dev";
         disable_account_verification_gate = true;

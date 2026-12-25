@@ -3,7 +3,7 @@
   pkgs,
   ...
 }: let
-  inherit (import ./constants.nix) serverIp virtualIp interface internalDomain myServices;
+  inherit (import ./constants.nix) serverIp virtualIp interface internalDomain myServices servicePorts desktopIp;
 in {
   imports = [
     ./projects.nix
@@ -51,7 +51,7 @@ in {
     enable = true;
     config = {
       ROCKET_ADDRESS = "127.0.0.1";
-      ROCKET_PORT = 8222;
+      ROCKET_PORT = servicePorts.vaultwarden;
       SIGNUPS_ALLOWED = false;
     };
     dbBackend = "sqlite";
@@ -70,10 +70,10 @@ in {
 
         ingress = {
           "vmohammad.dev" = "http://127.0.0.1:8099";
-          "dev.vmohammad.dev" = "http://192.168.1.30:3000";
-          "vw.vmohammad.dev" = "http://127.0.0.1:8222";
-          "tidal.vmohammad.dev" = "http://127.0.0.1:3000";
-          "piper.vmohammad.dev" = "http://127.0.0.1:8080";
+          "dev.vmohammad.dev" = "http://${desktopIp}:3000";
+          "vw.vmohammad.dev" = "http://127.0.0.1:${toString servicePorts.vaultwarden}";
+          "tidal.vmohammad.dev" = "http://127.0.0.1:${toString servicePorts.tss}";
+          "piper.vmohammad.dev" = "http://127.0.0.1:${toString servicePorts.piper}";
         };
         default = "http_status:503";
       };
@@ -145,7 +145,7 @@ in {
             index = "index.html";
           };
           locations."/.well-known/atproto-did" = {
-            proxyPass = "http://127.0.0.1:2583";
+            proxyPass = "http://127.0.0.1:${toString servicePorts.pds}";
           };
         };
       };

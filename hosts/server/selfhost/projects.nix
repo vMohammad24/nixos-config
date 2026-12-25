@@ -19,7 +19,7 @@
 
   services.tss = {
     enable = true;
-    port = 3000;
+    port = (import ./constants.nix).servicePorts.tss;
     envFile = "/run/agenix/tss";
   };
 }
