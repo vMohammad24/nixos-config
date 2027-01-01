@@ -1,4 +1,6 @@
 final: prev: {
+  cargo-fframes = final.callPackage ./cargo-fframes.nix {};
+  fframes = final.callPackage ./fframes.nix {};
   google-colab-cli = final.callPackage ./google-colab-cli {};
   mcp-for-blender = final.callPackage ./mcp-for-blender {};
   blender-asset-tools = final.callPackage ./blender/asset-tools.nix {};

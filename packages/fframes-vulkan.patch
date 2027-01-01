@@ -1,0 +1,145 @@
+diff --git a/src/main.rs b/src/main.rs
+index 58afc00..cdf4edc 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -130,8 +130,5 @@
+     dir: Option<PathBuf>,
+-    /// Use a local fframes checkout instead of crates.io.
+-    #[arg(long, conflicts_with = "git")]
++    #[arg(long, conflicts_with = "git", help = "Use a local fframes checkout instead of the pinned Git revision.")]
+     fframes_path: Option<PathBuf>,
+-    /// Depend on the `main` branch of the fframes repository instead of the crates.io release
+-    /// matching this version of cargo-fframes.
+-    #[arg(long)]
++    #[arg(long, help = "Depend on the `main` branch of the fframes repository instead of the pinned revision.")]
+     git: bool,
+@@ -397,2 +394,3 @@
+     let fframes_features = r#"features = ["compile-time-svgtree", "cli"]"#;
++    let vulkan = project.backend == Backend::SkiaVulkan;
+     let skia_feature = match project.backend {
+@@ -406,0 +405 @@
++            let renderer_feature = if vulkan { "vulkan-video" } else { f };
+@@ -413,3 +412,3 @@
+             format!(
+-                "fframes_skia_renderer = {{ {renderer_source}, features = [\"{f}\"] }}\n\
++                "fframes_skia_renderer = {{ {renderer_source}, features = [\"{renderer_feature}\"] }}\n\
+                      fframes_native_player = {{ {player_source}, {player_features} }}\n"
+@@ -452,6 +451,4 @@
+                     }),
+-                    // fframes and cargo-fframes are released together with the same version, so
+-                    // the generated project uses exactly the fframes this template was written for.
+                     None => std::array::from_fn(|_| {
+-                        format!("version = \"={}\"", env!("CARGO_PKG_VERSION"))
++                        format!("git = \"{FFRAMES_GIT}\", rev = \"{}\"", env!("FFRAMES_REV"))
+                     }),
+@@ -464,3 +461,3 @@
+                     include_str!("../templates/standalone.toml.tmpl").to_owned(),
+-                    "cargo run --release --".to_owned(),
++                    "fframes".to_owned(),
+                 )
+@@ -473,3 +470,9 @@
+         Backend::SkiaMetal => ("metal", "SkiaMetalCtx", "new_metal", "", "Skia (Metal)"),
+-        Backend::SkiaVulkan => ("vulkan", "SkiaVulkanCtx", "new_vulkan", "", "Skia (Vulkan)"),
++        Backend::SkiaVulkan => (
++            "vulkan",
++            "SkiaVulkanCtx",
++            "new_vulkan",
++            "",
++            "Skia (Vulkan) + H.264 Vulkan Video",
++        ),
+     };
+@@ -489,9 +492,13 @@
+             "codecs",
+-            format!(
+-                "\n[target.'cfg(not(windows))'.dependencies]\n{}\n",
+-                fframes_dep.replace(
+-                    fframes_features,
+-                    r#"features = ["h264", "libav-agree-gpl"]"#
++            if vulkan {
++                String::new()
++            } else {
++                format!(
++                    "\n[target.'cfg(not(windows))'.dependencies]\n{}\n",
++                    fframes_dep.replace(
++                        fframes_features,
++                        r#"features = ["h264", "libav-agree-gpl"]"#
++                    )
+                 )
+-            ),
++            },
+         ),
+@@ -508,2 +515,24 @@
+         ("skia_ctx", skia_ctx.to_owned()),
++        (
++            "gpu_init",
++            if vulkan {
++                "new_shared_with_encoder"
++            } else {
++                "new"
++            }
++            .to_owned(),
++        ),
++        (
++            "encoder",
++            if vulkan { "h264_vulkan" } else { "libx264" }.to_owned(),
++        ),
++        (
++            "params",
++            if vulkan {
++                r#"("qp", "20")"#
++            } else {
++                r#"("crf", "20"), ("preset", "medium"), ("tune", "animation")"#
++            }
++            .to_owned(),
++        ),
+         ("skia_constructor", skia_constructor.to_owned()),
+@@ -614,6 +643,4 @@
+             assert!(manifest.contains("default = [\"dynamic-linking\"]"));
+-            assert!(manifest.contains(&format!(
+-                "fframes-dylib = {{ version = \"={}\", optional = true }}",
+-                env!("CARGO_PKG_VERSION")
+-            )));
++            assert!(manifest.contains(env!("FFRAMES_REV")));
++            assert!(manifest.contains("fframes-dylib = { git ="));
+             assert!(manifest.contains("[profile.release]\nincremental = true\ncodegen-units = 16"));
+@@ -622,2 +649,4 @@
+             assert!(main.contains("use fframes_dylib as _;"));
++            assert_eq!(manifest.contains("vulkan-video"), name == "platform");
++            assert_eq!(main.contains("h264_vulkan"), name == "platform");
+         }
+@@ -645,2 +674,5 @@
+             "skia_ctx",
++            "gpu_init",
++            "encoder",
++            "params",
+             "skia_constructor",
+diff --git a/templates/README.md.tmpl b/templates/README.md.tmpl
+index 50f0ebb..1054865 100644
+--- a/templates/README.md.tmpl
++++ b/templates/README.md.tmpl
+@@ -27,3 +27,3 @@
+ away from the build directory and Rust toolchain, build with
+-`cargo build --release --no-default-features` to link the Rust libraries into the executable.
++`fframes build --no-default-features` to link the Rust libraries into the executable.
+
+diff --git a/templates/main_skia.rs.tmpl b/templates/main_skia.rs.tmpl
+index 00f9cab..d1ceba5 100644
+--- a/templates/main_skia.rs.tmpl
++++ b/templates/main_skia.rs.tmpl
+@@ -15,4 +15,2 @@
+
+-/// Flags of this video next to the standard ones of `fframes::cli` (render, frame, strip,
+-/// inspect, audio, ...). Run `cargo run --release -- --help`.
+ #[derive(Debug, clap::Args)]
+@@ -28,3 +26,3 @@
+     let video = {{Struct}}Video::new(&media, &title);
+-    let gpu = {{skia_ctx}}::new(WIDTH, HEIGHT).expect("GPU context{{skia_hint}}");
++    let gpu = {{skia_ctx}}::{{gpu_init}}(WIDTH, HEIGHT).expect("GPU context{{skia_hint}}");
+
+@@ -35,4 +33,4 @@
+             video_encoder_options: EncoderOptions {
+-                preferred_encoder: Some("libx264"),
+-                codec_params: Some(&[("crf", "20"), ("preset", "medium"), ("tune", "animation")]),
++                preferred_encoder: Some("{{encoder}}"),
++                codec_params: Some(&[{{params}}]),
+                 ..Default::default()
