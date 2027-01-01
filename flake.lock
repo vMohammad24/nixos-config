@@ -647,37 +647,37 @@
     "hagezi-pro": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-M/+JpgetJnMLWAi1y/OwDi1J8xJN2xC0jLtHR9S4cks=",
+        "narHash": "sha256-D92VuBEW1I5Y8LvAx9lo11GqH5DNUEQ68oTHHeMfw8g=",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/pro.txt"
+        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/677cb36b126b418776c7ea90185cf33f7064450f/adblock/pro.txt"
       },
       "original": {
         "type": "file",
-        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/pro.txt"
+        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/677cb36b126b418776c7ea90185cf33f7064450f/adblock/pro.txt"
       }
     },
     "hagezi-tif": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-sIgFmpV3GMdiB1R6NV1eUb9rT0cx0FFWX6NN9PvjpB4=",
+        "narHash": "sha256-VcQF60BmH+CRkxVgxtAY4OnYmRl14YVGnb2kOsHBvJY=",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/tif.txt"
+        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/677cb36b126b418776c7ea90185cf33f7064450f/adblock/tif.txt"
       },
       "original": {
         "type": "file",
-        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/tif.txt"
+        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/677cb36b126b418776c7ea90185cf33f7064450f/adblock/tif.txt"
       }
     },
     "hagezi-whitelist-referral": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-q/J4uR4zdHpvFbze/TZ9AfAgK/ZoOkzIoe7fxjO7Fz8=",
+        "narHash": "sha256-bjVOYNGgB3HvL9MPRRTQQw+l/BvP1LctiRkBPOdap30=",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/whitelist-referral.txt"
+        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/677cb36b126b418776c7ea90185cf33f7064450f/adblock/whitelist-referral.txt"
       },
       "original": {
         "type": "file",
-        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/whitelist-referral.txt"
+        "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/677cb36b126b418776c7ea90185cf33f7064450f/adblock/whitelist-referral.txt"
       }
     },
     "home-manager": {

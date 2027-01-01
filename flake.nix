@@ -61,15 +61,15 @@
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
     nix-amd-ai.url = "github:noamsto/nix-amd-ai";
     hagezi-pro = {
-      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/pro.txt";
+      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/677cb36b126b418776c7ea90185cf33f7064450f/adblock/pro.txt";
       flake = false;
     };
     hagezi-tif = {
-      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/tif.txt";
+      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/677cb36b126b418776c7ea90185cf33f7064450f/adblock/tif.txt";
       flake = false;
     };
     hagezi-whitelist-referral = {
-      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/a3a9747c7cbba1f53de54d6773c25967e97230ca/adblock/whitelist-referral.txt";
+      url = "file+https://raw.githubusercontent.com/hagezi/dns-blocklists/677cb36b126b418776c7ea90185cf33f7064450f/adblock/whitelist-referral.txt";
       flake = false;
     };
     windows-spy-blocker-hosts = {
