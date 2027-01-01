@@ -1,0 +1,16 @@
+--- a/startup/bl_ui/space_topbar.py
++++ b/startup/bl_ui/space_topbar.py
+@@ -578,4 +578,2 @@
+         layout.operator("render.render", text="Render Image", icon='RENDER_STILL').use_viewport = True
+-        props = layout.operator("render.render", text="Render Animation", icon='RENDER_ANIMATION')
+-        props.animation = True
+-        props.use_viewport = True
++        layout.operator("render.radeon_animation", text="Render Animation", icon="RENDER_ANIMATION")
+--- a/presets/keyconfig/keymap_data/blender_default.py
++++ b/presets/keyconfig/keymap_data/blender_default.py
+@@ -843,4 +843,3 @@
+          {"properties": [("use_viewport", True)]}),
+-        ("render.render", {"type": 'F12', "value": 'PRESS', "ctrl": True},
+-         {"properties": [("animation", True), ("use_viewport", True)]}),
++        ("render.radeon_animation", {"type": 'F12', "value": 'PRESS', "ctrl": True}, None),
+         ("render.render", {"type": 'F12', "value": 'PRESS', "alt": True},

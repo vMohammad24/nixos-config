@@ -3,6 +3,10 @@
 
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-unstable";
+    blender = {
+      url = "file+https://download.blender.org/release/Blender5.3/blender-5.3.1.sha256";
+      flake = false;
+    };
     flake-parts.url = "github:hercules-ci/flake-parts";
     systems.url = "github:nix-systems/default";
     flake-utils = {
@@ -249,6 +253,9 @@
           nixpkgs.config.allowUnfree = true;
           nixpkgs.overlays = [
             inputs.waybar.overlays.default
+            (final: prev: {
+              blender = final.callPackage ./packages/blender {checksums = inputs.blender;};
+            })
           ];
         }
         ./modules/desktops/hyprland.nix

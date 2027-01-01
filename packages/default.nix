@@ -1,6 +1,7 @@
 final: prev: {
   google-colab-cli = final.callPackage ./google-colab-cli {};
   mcp-for-blender = final.callPackage ./mcp-for-blender {};
+  blender-asset-tools = final.callPackage ./blender/asset-tools.nix {};
   linux-trackpad-driver = final.callPackage ./linux-trackpad-driver.nix {};
   libfreenect2 = final.callPackage ./libfreenect2.nix {};
   kinect2v4l2 = final.callPackage ./kinect2v4l2.nix {};

@@ -41,9 +41,94 @@ def branch_head(repo, branch):
     return result.split()[0]
 
 
+BLENDER_PINS = Path("packages/blender/addons.json")
+GLTF_LOCK = Path("packages/blender/gltf-transform-lock.json")
+BLENDER_ADDONS = (
+    "animall", "bake_shape_keys", "bake_to_single_material", "bhimax_render_farm", "camera_shakify",
+    "editable_motion_paths", "erik_kinetic_studio", "export_camera_animation",
+    "io_scene_psk_psa", "looptools", "node_to_python", "point_cloud_io", "print3d_toolbox",
+    "render_profiler",
+    "retarget", "scenetrace", "script_launcher", "tissue",
+)
+
+
+def update_gltf_transform():
+    name = "@gltf-transform/cli"
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        package = dict(name="gltf-transform-tools", version="1.0.0", private=True, dependencies={name: "latest"})
+        (root / "package.json").write_text(json.dumps(package))
+        run("npm", "install", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund",
+            "--no-update-notifier", "--registry=https://registry.npmjs.org", "--cache", root / "cache", cwd=root)
+        lock = json.loads((root / "package-lock.json").read_text())
+        version = lock["packages"][f"node_modules/{name}"]["version"]
+        for path, item in lock["packages"].items():
+            if path and (not item.get("integrity") or not item.get("resolved", "").startswith("https://registry.npmjs.org/")):
+                raise ValueError(f"Unexpected npm source for {path}")
+        lock["packages"][""]["dependencies"][name] = version
+        GLTF_LOCK.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n")
+
+
+def update_blender_addons(manifest):
+    def fetch(url):
+        return json.loads(read("curl", "-fsSL", "--retry", "2", "--max-time", "45", url))
+
+    version = re.search(r"blender-(\d+\.\d+\.\d+)\.sha256$", manifest)[1]
+    url = f"https://extensions.blender.org/api/v1/extensions/?platform=linux-x64&blender_version={version}"
+    entries = {item["id"]: item for item in fetch(url)["data"] if item["type"] == "add-on"}
+    extensions = {}
+    for name in BLENDER_ADDONS:
+        item = entries[name]
+        digest = item["archive_hash"].removeprefix("sha256:")
+        if not re.fullmatch(r"[a-f0-9]{64}", digest) or not item["archive_url"].startswith("https://extensions.blender.org/"):
+            raise ValueError(f"Unexpected Blender archive for {name}")
+        extensions[name] = dict(version=item["version"], url=item["archive_url"], sha256=digest)
+    release = fetch("https://pypi.org/pypi/mcp-for-blender/json")
+    source, = [item for item in release["urls"] if item["packagetype"] == "sdist" and not item["yanked"]]
+    mcp = dict(version=release["info"]["version"], url=source["url"], sha256=source["digests"]["sha256"])
+    rev = branch_head("rlguy/Blender-FLIP-Fluids", "master")
+    url = f"https://codeload.github.com/rlguy/Blender-FLIP-Fluids/tar.gz/{rev}"
+    with tempfile.TemporaryDirectory() as tmp:
+        archive = Path(tmp) / "flip-fluids.tar.gz"
+        run("curl", "-fsSL", "--retry", "2", "--max-time", "180", "-o", archive, url)
+        digest = read("nix", "hash", "file", "--base16", archive)
+    pins = dict(extensions=extensions, mcp=mcp, flip_fluids=dict(rev=rev, sha256=digest))
+    BLENDER_PINS.write_text(json.dumps(pins, indent=2, sort_keys=True) + "\n")
+
+
+@cache
+def blender_release():
+    root = "https://download.blender.org/release/"
+
+    def listing(url):
+        return read("curl", "-fsSL", "--retry", "2", "--max-time", "30", url)
+
+    def version(value):
+        return tuple(map(int, value.split(".")))
+
+    branches = re.findall(r'href="Blender(\d+\.\d+)/"', listing(root))
+    for branch in sorted(set(branches), key=version, reverse=True):
+        url = f"{root}Blender{branch}/"
+        files = listing(url)
+        versions = re.findall(r'href="blender-(\d+\.\d+\.\d+)-linux-x64\.tar\.xz"', files)
+        for release in sorted(versions, key=version, reverse=True):
+            manifest = f"blender-{release}.sha256"
+            if release.startswith(branch + ".") and f'href="{manifest}"' in files:
+                return url + manifest
+    raise ValueError("No stable Blender Linux x64 release found")
+
+
 def update(names):
     flake = Path("flake.nix")
     text = flake.read_text()
+    if not names or "blender" in names:
+        current = inputs()["blender"]["url"]
+        if text.count(f'"file+{current}"') != 1:
+            raise ValueError("Expected one pinned Blender checksum URL")
+        manifest = blender_release()
+        update_blender_addons(manifest)
+        update_gltf_transform()
+        text = text.replace(f'"file+{current}"', f'"file+{manifest}"')
     for name, branch in BLOCKLISTS.items():
         if names and name not in names:
             continue
@@ -113,7 +198,7 @@ def test(args, tmp):
         validate(tmp, {})
         return
     old = {host: build(host, tmp / ("old-" + host)) for host in ("server", "main-desktop")}
-    files = (flake, Path("flake.lock"))
+    files = (flake, Path("flake.lock"), BLENDER_PINS, GLTF_LOCK)
     base = {path: path.read_bytes() for path in files}
     if args.probe_git_pins:
         trial, count = re.subn(r'(git\+https://[^"?]+)\?rev=[0-9a-f]{40}"', r'\1"', flake.read_text())

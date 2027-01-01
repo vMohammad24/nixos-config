@@ -186,6 +186,7 @@ in {
       labymod-launcher
       gale
       blender
+      blender-asset-tools
       (tesseract.override {enableLanguages = ["eng"];})
       jellyfin-mpv-shim
       # utils/essentials

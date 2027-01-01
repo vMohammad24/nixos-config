@@ -3,7 +3,7 @@
 in {
   update = writeShellApplication {
     name = "nixos-update";
-    runtimeInputs = with pkgs; [git python3 alejandra nvd libnotify curl];
+    runtimeInputs = with pkgs; [git python3 nodejs alejandra nvd libnotify curl];
     text = ''exec python3 ${./update.py} "$@"'';
   };
   deploy = writeShellApplication {

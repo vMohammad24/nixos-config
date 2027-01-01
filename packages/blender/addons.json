@@ -1,0 +1,103 @@
+{
+  "extensions": {
+    "animall": {
+      "sha256": "85fcb80112f25a194891242708eb3bc8fdd02890b9a6d9fc83502e059e0d1f86",
+      "url": "https://extensions.blender.org/download/sha256:85fcb80112f25a194891242708eb3bc8fdd02890b9a6d9fc83502e059e0d1f86/add-on-animall-v0.14.0.zip",
+      "version": "0.14.0"
+    },
+    "bake_shape_keys": {
+      "sha256": "883e86f28541be0cd3e0a59abdc8fd0ea531d10186181d38cdaca590d17ee0dd",
+      "url": "https://extensions.blender.org/download/sha256:883e86f28541be0cd3e0a59abdc8fd0ea531d10186181d38cdaca590d17ee0dd/add-on-bake-shape-keys-v1.4.0.zip",
+      "version": "1.4.0"
+    },
+    "bake_to_single_material": {
+      "sha256": "e72cd6700eff356845f2c6d59e01279d8b6be5e621c6c4ed6b5915792463bcc9",
+      "url": "https://extensions.blender.org/download/sha256:e72cd6700eff356845f2c6d59e01279d8b6be5e621c6c4ed6b5915792463bcc9/add-on-bake-to-single-material-v1.0.2.zip",
+      "version": "1.0.2"
+    },
+    "bhimax_render_farm": {
+      "sha256": "9b0c224de2ec1a93ebe4956d5109ab3af95ba7f52cb66ea96815521376fca3e6",
+      "url": "https://extensions.blender.org/download/sha256:9b0c224de2ec1a93ebe4956d5109ab3af95ba7f52cb66ea96815521376fca3e6/add-on-bhimax-render-farm-v1.1.0.zip",
+      "version": "1.1.0"
+    },
+    "camera_shakify": {
+      "sha256": "40bb62e0960b301fe8c7b1de11ec959b8ce6c55ce03ed720c5c3b21c0c764e36",
+      "url": "https://extensions.blender.org/download/sha256:40bb62e0960b301fe8c7b1de11ec959b8ce6c55ce03ed720c5c3b21c0c764e36/add-on-camera-shakify-v0.5.1.zip",
+      "version": "0.5.1"
+    },
+    "editable_motion_paths": {
+      "sha256": "1822070606744ad53444c8ab197a6ce15572d49721abe71dcf42a4dc210b5845",
+      "url": "https://extensions.blender.org/download/sha256:1822070606744ad53444c8ab197a6ce15572d49721abe71dcf42a4dc210b5845/add-on-editable-motion-paths-v2.0.8.zip",
+      "version": "2.0.8"
+    },
+    "erik_kinetic_studio": {
+      "sha256": "0802f7d5a4c81d8cc4d6612d734fd5fef89bb6db700e63c4621ab062ba422284",
+      "url": "https://extensions.blender.org/download/sha256:0802f7d5a4c81d8cc4d6612d734fd5fef89bb6db700e63c4621ab062ba422284/add-on-erik-kinetic-studio-v2.0.0.zip",
+      "version": "2.0.0"
+    },
+    "export_camera_animation": {
+      "sha256": "fae5cacd489f79872e1dd8cce0b5ad8080f6bdfdc4633133d069157ac3d790ed",
+      "url": "https://extensions.blender.org/download/sha256:fae5cacd489f79872e1dd8cce0b5ad8080f6bdfdc4633133d069157ac3d790ed/add-on-export-camera-animation-v0.1.2.zip",
+      "version": "0.1.2"
+    },
+    "io_scene_psk_psa": {
+      "sha256": "463dc118dcfc1fb1a668921243f97be95e7ce6d2fa367c6db13e88bc43067c23",
+      "url": "https://extensions.blender.org/download/sha256:463dc118dcfc1fb1a668921243f97be95e7ce6d2fa367c6db13e88bc43067c23/add-on-io-scene-psk-psa-v10.0.1.zip",
+      "version": "10.0.1"
+    },
+    "looptools": {
+      "sha256": "ff1ca3b3fff73094379da8b1fa2c1acbc9d88d26b7dfc73bb9de5941a6b50108",
+      "url": "https://extensions.blender.org/download/sha256:ff1ca3b3fff73094379da8b1fa2c1acbc9d88d26b7dfc73bb9de5941a6b50108/add-on-looptools-v4.7.7.zip",
+      "version": "4.7.7"
+    },
+    "node_to_python": {
+      "sha256": "2400ae6806596daf25c711f4a0267073c5b4360134ca63a1c1f5667c1cfe1e43",
+      "url": "https://extensions.blender.org/download/sha256:2400ae6806596daf25c711f4a0267073c5b4360134ca63a1c1f5667c1cfe1e43/add-on-node-to-python-v4.3.0.zip",
+      "version": "4.3.0"
+    },
+    "point_cloud_io": {
+      "sha256": "d0b26585ea4bbc4d1ba9542af7e7f75eba2826b729ba115a2cd5e641f2d882dc",
+      "url": "https://extensions.blender.org/download/sha256:d0b26585ea4bbc4d1ba9542af7e7f75eba2826b729ba115a2cd5e641f2d882dc/add-on-point-cloud-io-v0.6.0-linux-x64.zip",
+      "version": "0.6.0"
+    },
+    "print3d_toolbox": {
+      "sha256": "3e3121a8052d52ce1fe8fd13bc6431679018f0cf1cb51ac0224fc47073a8e12a",
+      "url": "https://extensions.blender.org/download/sha256:3e3121a8052d52ce1fe8fd13bc6431679018f0cf1cb51ac0224fc47073a8e12a/add-on-print3d-toolbox-v1.5.0.zip",
+      "version": "1.5.0"
+    },
+    "render_profiler": {
+      "sha256": "b8c9f95f6d2bd70e6f93ecda2f391b6a39293b3dc06262706f54cbe4e610bbb8",
+      "url": "https://extensions.blender.org/download/sha256:b8c9f95f6d2bd70e6f93ecda2f391b6a39293b3dc06262706f54cbe4e610bbb8/add-on-render-profiler-v0.9.4.zip",
+      "version": "0.9.4"
+    },
+    "retarget": {
+      "sha256": "c947749f5701a8b7af22eab7ca0bba10f1775ca8f4705043f6f43096287a63d0",
+      "url": "https://extensions.blender.org/download/sha256:c947749f5701a8b7af22eab7ca0bba10f1775ca8f4705043f6f43096287a63d0/add-on-retarget-v6.0.3.zip",
+      "version": "6.0.3"
+    },
+    "scenetrace": {
+      "sha256": "eeb47a40d1123e65f4389b714890b209b49daebd01d578f8bccea12fc5f853ed",
+      "url": "https://extensions.blender.org/download/sha256:eeb47a40d1123e65f4389b714890b209b49daebd01d578f8bccea12fc5f853ed/add-on-scenetrace-v1.0.3.zip",
+      "version": "1.0.3"
+    },
+    "script_launcher": {
+      "sha256": "a59250449e50fcd0db3fd5ead3a3e6328f02313bdc1bf69f379624241248fa3e",
+      "url": "https://extensions.blender.org/download/sha256:a59250449e50fcd0db3fd5ead3a3e6328f02313bdc1bf69f379624241248fa3e/add-on-script-launcher-v1.2.3.zip",
+      "version": "1.2.3"
+    },
+    "tissue": {
+      "sha256": "997e91148732becfd338c58abd605dbbfed4b4125c6d7f0a77951846d67a82fd",
+      "url": "https://extensions.blender.org/download/sha256:997e91148732becfd338c58abd605dbbfed4b4125c6d7f0a77951846d67a82fd/add-on-tissue-v0.3.76.zip",
+      "version": "0.3.76"
+    }
+  },
+  "flip_fluids": {
+    "rev": "1f3a315b7bc883e189304105bf1bf85a2adc55e6",
+    "sha256": "9055252755409a7c90a29c5e1bed75f0db23fee755e6c386b319be670d6e4e32"
+  },
+  "mcp": {
+    "sha256": "be80da8a5e50896090ec64817fd52cac9982a2bfe5d13b3406969aa8cea097af",
+    "url": "https://files.pythonhosted.org/packages/f7/1c/f0cceebcc80709c62f376506d6e1f7bf51f064a13e33df14c1a65a0b3593/mcp_for_blender-2.7.1.tar.gz",
+    "version": "2.7.1"
+  }
+}
