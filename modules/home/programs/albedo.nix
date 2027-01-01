@@ -26,6 +26,11 @@
         assistantPeer = "albedo";
       };
       mcp.servers = {
+        honcho = {
+          type = "stdio";
+          command = "${config.home.homeDirectory}/.honcho/agents/mcp";
+          enabled = true;
+        };
         blender = {
           type = "stdio";
           command = "${pkgs.mcp-for-blender}/bin/mcp-for-blender";
