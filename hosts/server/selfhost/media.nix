@@ -293,6 +293,22 @@ in {
           requires = ["nscd.service"];
           unitConfig.PartOf = ["wg.service"];
         };
+        radarr-client = {
+          description = "Verify Radarr's qBittorrent download client";
+          wantedBy = ["multi-user.target" "radarr.service"];
+          after = ["radarr.service" "radarr-api.service" "qui.service"];
+          wants = ["qui.service"];
+          requires = ["radarr-api.service"];
+          partOf = ["radarr.service" "qui.service"];
+          serviceConfig =
+            import ./sandbox.nix
+            // {
+              Type = "oneshot";
+              User = "radarr";
+              ExecStart = "${pkgs.python3}/bin/python3 -I ${./radarr-client.py} ${stateDir}/radarr/config.xml";
+              RemainAfterExit = true;
+            };
+        };
         prowlarr-flaresolverr-sync = {
           description = "Configure FlareSolverr as a Prowlarr indexer proxy";
           after = [
