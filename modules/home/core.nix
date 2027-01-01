@@ -174,6 +174,7 @@ in {
       qview
       bruno
       feishin
+      krita
       (mitmproxy.overridePythonAttrs (o: {
         disabledTests = (o.disabledTests or []) ++ ["test_emudhra"];
       }))
